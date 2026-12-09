@@ -41,16 +41,10 @@
 /* ---------- press feedback ---------- */
 
 :where(
-  .nav__cta, .voices__more,
+  .voices__more,
   .dimensions__arrow, .plans__switch-option, .faq__q button
 ):active {
   scale: 0.97;
-}
-
-:where(.nav__cta) {
-  transition-property: background, color, border-color, box-shadow, translate, scale;
-  transition-duration: 0.35s;
-  transition-timing-function: var(--ease-cinema);
 }
 
 /* ---------- about / footer / membership hovers ---------- */

@@ -102,7 +102,7 @@ function Challenges({ c }) {
         </p>
       </header>
 
-      <ol className="dch__grid" data-rise-stagger>
+      <ol className="dch__grid m-swipe" data-rise-stagger>
         {c.items.map((it, i) => (
           <li key={it.title} className="dch__card">
             <div className="dch__photo">
@@ -142,7 +142,7 @@ function Solutions({ s }) {
         </p>
       </header>
 
-      <ol className="dso__list" data-rise-stagger>
+      <ol className="dso__list m-swipe" data-rise-stagger>
         {s.items.map((it, i) => (
           <li key={it.title} className="dso__item">
             <div className="dso__photo">

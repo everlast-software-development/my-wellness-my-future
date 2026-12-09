@@ -79,7 +79,7 @@ function Membership() {
           </div>
         </header>
 
-        <div className="plans__grid">
+        <div className="plans__grid m-swipe">
           {PLANS.map((plan) => {
             const price = plan[billing]
             return (

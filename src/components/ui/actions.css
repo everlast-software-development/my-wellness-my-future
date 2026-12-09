@@ -257,3 +257,70 @@ html[dir='rtl'] .leaf-link:focus-visible {
 .eyebrow--light {
   --eyebrow-ink: rgb(236 229 219 / 0.72);
 }
+
+/* Arabic letters need more room than spaced Latin capitals */
+html[lang='ar'] .eyebrow {
+  font-size: 0.82rem;
+}
+
+@media (max-width: 700px) {
+  html[lang='en'] .eyebrow {
+    font-size: 0.75rem;
+  }
+}
+
+/* ---------- touch: text links get a finger-sized target ---------- */
+
+/* the tap area grows by 6px above and below, and the negative margin
+   gives that back, so nothing moves */
+@media (pointer: coarse) {
+  .leaf-link,
+  .page-head__crumbs a,
+  .voices__more {
+    padding-block: 6px;
+    margin-block: -6px;
+  }
+}
+
+/* ---------- phones: a row of cards you swipe through ---------- */
+
+/*
+ * <div className="plans__grid m-swipe">: on phones and small tablets the
+ * cards become one row, the next one peeking in, each snapping into
+ * place, instead of a long stack. The row runs to the screen's edges
+ * (50vw maths, so it works inside any centred container); a fixed inset
+ * keeps the first card off the edge, and the cards snap to that inset.
+ * (A length, not a percentage: scroll-padding percentages count against
+ * the row itself, which made the cards snap to the very edge.) Room above
+ * and below: a row that scrolls sideways clips its children's shadows.
+ */
+@media (max-width: 800px) {
+  html .m-swipe {
+    --swipe-w: min(84%, 380px);
+    --swipe-inset: clamp(20px, 5.5vw, 40px);
+    display: flex;
+    align-items: stretch;
+    /* from the start: a centred row wider than the screen would push its
+       first cards off the edge, out of reach */
+    justify-content: flex-start;
+    gap: 14px;
+    margin-inline: calc(50% - 50vw);
+    padding: 12px var(--swipe-inset) 32px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--swipe-inset);
+    scrollbar-width: none;
+  }
+
+  html .m-swipe::-webkit-scrollbar {
+    display: none;
+  }
+
+  html .m-swipe > * {
+    flex: 0 0 var(--swipe-w);
+    max-width: none;
+    margin: 0;
+    scroll-snap-align: start;
+  }
+}

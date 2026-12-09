@@ -274,9 +274,10 @@
 /* ---------- solutions: a navy panel of six photo rows ---------- */
 
 .dso {
+  --dso-pad: clamp(24px, 4vw, 72px);
   position: relative;
   margin: 0 var(--about-inline);
-  padding: clamp(48px, 5.5vw, 96px) clamp(24px, 4vw, 72px);
+  padding: clamp(48px, 5.5vw, 96px) var(--dso-pad);
   border-radius: clamp(24px, 2.4vw, 36px);
   overflow: hidden;
   scroll-margin-top: 100px;
@@ -509,7 +510,8 @@
   }
 
   .dso {
-    padding: 40px 16px;
+    --dso-pad: 16px;
+    padding: 40px var(--dso-pad);
   }
 
   .dso__item {
@@ -528,5 +530,16 @@
   .dou__list li {
     grid-template-columns: 2.4rem minmax(0, 1fr) auto;
     gap: 12px;
+  }
+}
+
+/* phones: the solutions row (a swipe row, .m-swipe) stays inside its navy
+   panel, which clips anything past its rounded edge: it spans the panel,
+   not the screen, the first card inset by the panel's own padding */
+@media (max-width: 800px) {
+  .dso__list.m-swipe {
+    margin-inline: calc(var(--dso-pad) * -1);
+    padding-inline: var(--dso-pad);
+    scroll-padding-inline: var(--dso-pad);
   }
 }

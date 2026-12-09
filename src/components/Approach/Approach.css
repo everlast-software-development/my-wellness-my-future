@@ -285,38 +285,65 @@ html[dir='rtl'] .intro__photo {
 /* ---------- phones / narrow ---------- */
 
 @media (max-width: 899px) {
-  /* phones: copy first, then the photo below it, faded in at its top */
+  /* phones: the photo fills the section behind the copy, under a cream
+     wash so the ink reads on it, melting into the page at the top and
+     bottom; the copy is centred */
   .intro {
-    flex-direction: column;
-    align-items: stretch;
+    /* a plain cream band between the hero and this section */
+    --intro-gap: clamp(48px, 8vh, 80px);
+    background: rgb(var(--night));
   }
 
   .intro__bg {
-    position: relative;
-    order: 2;
-    height: 62vh;
+    top: var(--intro-gap);
   }
 
   .intro__photo {
     width: 100%;
-    object-position: 62% 40%;
+    /* her whole face in the outer third, clear of the title */
+    object-position: 70% 40%;
   }
 
   .intro__bg::after {
-    background: linear-gradient(180deg, rgb(var(--night)) 0%, rgb(var(--night) / 0) 30%, rgb(var(--night) / 0) 62%, rgb(var(--night) / 0.25) 78%, rgb(var(--night) / 0.6) 90%, rgb(var(--night)) 100%);
-  }
-
-  .intro {
-    background: rgb(var(--night));
+    background: linear-gradient(
+      180deg,
+      rgb(var(--night)) 0%,
+      rgb(var(--night) / 0.74) 16%,
+      rgb(var(--night) / 0.62) 50%,
+      rgb(var(--night) / 0.74) 84%,
+      rgb(var(--night)) 100%
+    );
   }
 
   .intro__copy {
-    padding-bottom: 0;
+    margin-inline: auto;
+    padding-top: calc(clamp(110px, 15vh, 160px) + var(--intro-gap));
+    text-align: center;
+  }
+
+  /* the label, centred with a hairline each side (as .eyebrow--center) */
+  .intro .eyebrow {
+    justify-content: center;
+  }
+
+  .intro .eyebrow::before {
+    content: '';
+    flex: none;
+    width: clamp(56px, 10vw, 200px);
+    height: 1px;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
+  .intro__text {
+    margin-inline: auto;
   }
 
   .intro__goal-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 26px;
+    max-width: 420px;
+    margin-inline: auto;
   }
 
   .intro__goal:nth-child(3) {

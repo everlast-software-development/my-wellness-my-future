@@ -1,26 +1,30 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { MessagesSquare, Phone, Plus } from 'lucide-react'
 import Pill from '../ui/Pill.jsx'
-import { useContent } from '../../i18n/LangProvider.jsx'
+import { useContent, useLocalePath } from '../../i18n/LangProvider.jsx'
+import { PATHS } from '../../site/paths.js'
 import { useFaqContent } from './faqContent.js'
+import { useFooterContent } from '../Footer/footerContent.js'
 import './Faq.css'
 
 const COPY = {
   en: {
     eyebrow: 'FAQs',
     title: ['Everything you need to know ', 'before starting your journey'],
-    contactTitle: 'Need more questions?',
+    contactTitle: 'Still have questions?',
     contactText: 'Our team is happy to help you find the right program.',
     contact: 'Contact us',
+    call: 'Call',
   },
   ar: {
     eyebrow: 'الأسئلة الشائعة',
     title: ['كل ما تحتاج إلى معرفته ', 'قبل أن تبدأ رحلتك'],
-    contactTitle: 'لديك أسئلة أخرى؟',
+    contactTitle: 'ما زالت لديك أسئلة؟',
     contactText: 'يسعد فريقنا مساعدتك في اختيار البرنامج المناسب لك.',
     contact: 'تواصل معنا',
+    call: 'اتصل',
   },
 }
 
@@ -32,6 +36,8 @@ const COPY = {
  */
 function Faq() {
   const T = useContent(COPY.en, COPY.ar)
+  const to = useLocalePath()
+  const { CONTACT } = useFooterContent()
   const { FAQS } = useFaqContent()
   const [open, setOpen] = useState(0)
   const baseId = useId()
@@ -89,14 +95,24 @@ function Faq() {
             <em>{T.title[1]}</em>
           </h2>
 
+          {/* the one navy card here: someone to talk to */}
           <div className="faq__contact">
+            <span className="faq__contact-icon" aria-hidden="true">
+              <MessagesSquare size={22} strokeWidth={1.5} />
+            </span>
             <p className="faq__contact-title">{T.contactTitle}</p>
-            <p className="faq__contact-text">
-              {T.contactText}
-            </p>
-            <Pill href="#contact" className="faq__contact-button">
-              {T.contact}
-            </Pill>
+            <p className="faq__contact-text">{T.contactText}</p>
+            <div className="faq__contact-actions">
+              <Pill variant="light" href={to(PATHS.contact)} className="faq__contact-button">
+                {T.contact}
+              </Pill>
+              <a className="leaf-link faq__call" href={CONTACT.phoneHref}>
+                <Phone size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>
+                  {T.call} <bdi dir="ltr">{CONTACT.phone}</bdi>
+                </span>
+              </a>
+            </div>
           </div>
         </div>
 

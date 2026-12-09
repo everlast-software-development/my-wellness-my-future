@@ -44,7 +44,7 @@ function Testimonials() {
           </p>
         </header>
 
-        <div className="voices__grid">
+        <div className="voices__grid m-swipe">
           {TESTIMONIALS.map((t) =>
             t.youtubeId ? <VideoCard key={t.id} t={t} /> : <PhotoCard key={t.id} t={t} />,
           )}

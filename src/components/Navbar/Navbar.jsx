@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { ArrowRight, Menu, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { otherLangPath } from '../../i18n/lang.js'
 import { useContent, useLang, useLocalePath } from '../../i18n/LangProvider.jsx'
 import { PATHS } from '../../site/paths.js'
@@ -10,22 +10,18 @@ import './Navbar.css'
 
 const COPY = {
   en: {
-    brand: 'My Wellness My Future',
     home: 'My Wellness My Future, home',
     links: ['Home', 'About', 'Services', 'Wellness', 'Events', 'Blog', 'Contact'],
     main: 'Main',
-    join: 'Join us',
     open: 'Open menu',
     close: 'Close menu',
     lang: 'العربية',
     langLabel: 'اقرأ الموقع بالعربية',
   },
   ar: {
-    brand: 'صحتي مستقبلي',
     home: 'صحتي مستقبلي، الرئيسية',
     links: ['الرئيسية', 'من نحن', 'الخدمات', 'العافية', 'الفعاليات', 'المدونة', 'تواصل معنا'],
     main: 'القائمة الرئيسية',
-    join: 'انضم إلينا',
     open: 'افتح القائمة',
     close: 'أغلق القائمة',
     lang: 'EN',
@@ -60,8 +56,8 @@ const PAGES = {
 
 /*
  * Fixed navbar, editorial style.
- *  - Left: logo + the name in serif. Right: plain text links,
- *    a hairline divider and a round arrow button (join).
+ *  - Left: the logo (the name is its label). Right: plain text links and the
+ *    other language.
  *  - Transparent over the hero; once you scroll it gains a glass bar.
  *  - A thin underline slides under the link of the section you're in. The
  *    section that's "current" is the last one crossing the middle of the
@@ -167,7 +163,6 @@ function Navbar({ sectionsReady = true, page = 'home' }) {
       <a href={home ? '#home' : to('/')} className="nav__brand" aria-label={T.home}>
         {/* drawn as a mask so it takes the menu's colour (cream / navy) */}
         <span className="nav__logo" aria-hidden="true" />
-        <span className="nav__name">{T.brand}</span>
       </a>
 
       <nav className="nav__links" aria-label={T.main} ref={linksRef}>
@@ -195,12 +190,6 @@ function Navbar({ sectionsReady = true, page = 'home' }) {
         title={T.langLabel}
       >
         {T.lang}
-      </a>
-
-      <span className="nav__divider" aria-hidden="true" />
-
-      <a href="#contact" className="nav__cta" aria-label={T.join} title={T.join} data-magnetic>
-        <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" />
       </a>
 
       <button

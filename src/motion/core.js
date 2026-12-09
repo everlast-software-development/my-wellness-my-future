@@ -17,11 +17,7 @@ CustomEase.create('lift', '0.33, 1, 0.68, 1')
 
 export const DUR = { xs: 0.4, s: 0.7, m: 1, l: 1.4, xl: 2.2 }
 
-// media-query conditions shared by every module
-export const MQ = {
-  desktop: '(min-width: 900px) and (prefers-reduced-motion: no-preference)',
-  mobile: '(max-width: 899px) and (prefers-reduced-motion: no-preference)',
-}
+export { MQ } from './mq.js'
 
 /*
  * Masked line-by-line heading reveal.

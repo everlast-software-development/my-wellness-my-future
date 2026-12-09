@@ -12,9 +12,6 @@ import { setPageTheme } from './background.js'
  *  Phones / reduced motion: no pin — the page just turns light below it.
  *  (Idle loops — sun glow, scroll cue — are CSS in Hero.css.)
  */
-// right to left: the brand name slides in from the other side
-const rtl = document.documentElement.dir === 'rtl'
-
 export function heroMotion() {
   const hero = document.querySelector('#home')
   if (!hero) return null
@@ -26,12 +23,12 @@ export function heroMotion() {
       .timeline({ defaults: { ease: 'cinema' } })
       // the brand logo is flown in by the preloader, so the brand itself stays put
       .from('.nav > *:not(.nav__brand)', { y: -24, opacity: 0, duration: DUR.m, stagger: 0.08, ease: 'power2.out', clearProps: 'transform,opacity' }, 0)
-      .from('.nav__name', { x: rtl ? 12 : -12, opacity: 0, duration: DUR.m, ease: 'power2.out', clearProps: 'transform,opacity' }, 0.7)
       .from('.hero__layer--image', { scale: 1.14, duration: 2.6, clearProps: 'transform' }, 0)
       .from('.hero__eyebrow span', { y: 14, opacity: 0, duration: DUR.m, clearProps: 'transform,opacity' }, 0.35)
       .from('.hero__rule', { scaleX: 0, duration: 1.6, ease: 'chapter' }, 0.45)
       .from('.hero__line', { yPercent: 112, duration: DUR.l, stagger: 0.14, clearProps: 'transform' }, 0.5)
       .from('.hero__subtitle', { y: 18, opacity: 0, duration: DUR.m, clearProps: 'transform,opacity' }, 1.05)
+      .from('.hero__actions > *', { y: 16, opacity: 0, duration: DUR.m, stagger: 0.1, clearProps: 'transform,opacity' }, 1.2)
       .from('.hero__scroll, .hero__trail', { opacity: 0, y: 10, duration: DUR.m, stagger: 0.1, clearProps: 'transform,opacity' }, 1.3)
   })
 

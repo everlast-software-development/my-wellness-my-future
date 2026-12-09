@@ -617,6 +617,64 @@ html[dir='rtl'] .footer__rule {
   .footer__col:nth-child(3) {
     grid-column: 1 / -1;
   }
+
+  /*
+   * Everything centred, like the page above: the brand, its line and the
+   * email field in one column; the link columns each centred; the socials
+   * as round buttons big enough to tap; the bottom bar stacked.
+   */
+  .footer__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: none;
+    text-align: center;
+  }
+
+  .footer__form {
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .footer__cols {
+    text-align: center;
+  }
+
+  .footer__col ul {
+    justify-items: center;
+  }
+
+  /* Follow sits under Visit us: full width too */
+  .footer__col:nth-child(4) {
+    grid-column: 1 / -1;
+  }
+
+  .footer__socials {
+    justify-content: center;
+    gap: 12px !important;
+    margin: 0 !important;
+  }
+
+  .footer__icon {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--footer-line);
+  }
+
+  .footer__icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .footer__bottom {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .footer__legal {
+    justify-content: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
