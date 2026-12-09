@@ -4,7 +4,8 @@ import { ScrollTrigger, gsap } from './core.js'
  * Page colour + theme.
  *
  * The hero is dark (it paints its own navy), everything after it sits on
- * cream paper, and the footer is dark again. The page colour is one CSS
+ * cream paper, and near the footer the page turns a soft green (the
+ * footer's painted sky takes the same colour, then its green ground). The page colour is one CSS
  * variable (--night, an "R G B" triplet) used by every light section's
  * background, shifting gently between creams as you scroll.
  *
@@ -21,6 +22,7 @@ const PALETTE = {
   '#testimonials': '247 243 236', // cream
   '#membership': '233 238 228', // pale sage
   '#faq': '241 234 223', // sand
+  '#contact': '204 219 190', // soft sage green — the footer's sky as you near it
 }
 
 export function setPageTheme(theme) {
@@ -53,8 +55,9 @@ export function backgroundMotion() {
     )
   })
 
-  // the dark footer: switch the menu once the footer reaches it
-  const footer = document.querySelector('#contact')
+  // the footer opens on cream sky and hills; switch the menu once its
+  // navy ground reaches it
+  const footer = document.querySelector('#contact .footer__body') || document.querySelector('#contact')
   if (footer) {
     triggers.push(
       ScrollTrigger.create({

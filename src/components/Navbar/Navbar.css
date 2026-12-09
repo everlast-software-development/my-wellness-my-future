@@ -50,7 +50,7 @@
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 
 /* 40px: the intro logo flies to exactly this spot (Preloader.jsx) */
@@ -81,7 +81,7 @@
 .nav__links {
   position: relative;
   display: flex;
-  gap: clamp(22px, 2.8vw, 44px);
+  gap: clamp(16px, 1.9vw, 32px);
 }
 
 .nav__link {
@@ -102,6 +102,21 @@
   color: var(--nav-fg);
 }
 
+/* the shared leaf hover (components/ui/actions.css), in sand like the
+   active line; the current link keeps still so it stays on its line */
+.nav__link.leaf-link {
+  --leaf: #cfb497;
+  transition: color 0.4s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav__link.leaf-link[aria-current]:hover {
+  transform: none;
+}
+
+html[data-page='light'] .nav__link.leaf-link {
+  --leaf: #9c7c5b; /* sand dark enough to see on cream */
+}
+
 /* the active indicator: a thin sand line that slides between links */
 .nav__pill {
   position: absolute;
@@ -114,6 +129,30 @@
     transform 0.6s cubic-bezier(0.65, 0, 0.35, 1),
     width 0.6s cubic-bezier(0.65, 0, 0.35, 1),
     opacity 0.3s ease;
+}
+
+/* ---------- Language switch ---------- */
+
+/* the other language's name, in its own script */
+.nav__lang {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--nav-soft);
+  background: none;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.nav__lang:hover,
+.nav__lang:focus-visible {
+  color: var(--nav-fg);
 }
 
 /* ---------- Divider + round arrow button ---------- */
@@ -182,7 +221,8 @@ html[data-page='light'] .nav__cta:hover {
   cursor: pointer;
 }
 
-@media (max-width: 1100px) {
+/* ten links need about 1280px across: below that, the menu button */
+@media (max-width: 1279px) {
   .nav__cta,
   .nav__divider {
     display: none;

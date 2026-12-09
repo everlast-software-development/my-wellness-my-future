@@ -1,7 +1,26 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { ArrowRight, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
+import Pill from '../ui/Pill.jsx'
+import { pick } from '../../i18n/lang.js'
 import { FAQS } from './faqContent.js'
 import './Faq.css'
+
+const T = pick(
+  {
+    eyebrow: 'FAQs',
+    title: ['Everything you need to know ', 'before starting your journey'],
+    contactTitle: 'Need more questions?',
+    contactText: 'Our team is happy to help you find the right program.',
+    contact: 'Contact us',
+  },
+  {
+    eyebrow: 'الأسئلة الشائعة',
+    title: ['كل ما تحتاج إلى معرفته ', 'قبل أن تبدأ رحلتك'],
+    contactTitle: 'لديك أسئلة أخرى؟',
+    contactText: 'يسعد فريقنا مساعدتك في اختيار البرنامج المناسب لك.',
+    contact: 'تواصل معنا',
+  },
+)
 
 /*
  * FAQs — the photo fills the section behind a navy tint.
@@ -60,25 +79,20 @@ function Faq() {
 
       <div className="faq__inner">
         <div className="faq__intro">
-          <p className="faq__eyebrow">
-            <span aria-hidden="true" />
-            FAQs
-          </p>
+          <p className="eyebrow">{T.eyebrow}</p>
           <h2 className="faq__title" id="faq-title">
-            Everything you need to know <em>before starting your journey</em>
+            {T.title[0]}
+            <em>{T.title[1]}</em>
           </h2>
 
           <div className="faq__contact">
-            <p className="faq__contact-title">Need more questions?</p>
+            <p className="faq__contact-title">{T.contactTitle}</p>
             <p className="faq__contact-text">
-              Our team is happy to help you find the right program.
+              {T.contactText}
             </p>
-            <a href="#contact" className="faq__contact-button">
-              Contact us
-              <span className="faq__contact-icon" aria-hidden="true">
-                <ArrowRight size={18} strokeWidth={1.75} />
-              </span>
-            </a>
+            <Pill href="#contact" className="faq__contact-button">
+              {T.contact}
+            </Pill>
           </div>
         </div>
 

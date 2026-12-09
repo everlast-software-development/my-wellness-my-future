@@ -67,6 +67,14 @@
   pointer-events: none;
 }
 
+/* right to left: the whole scene (video, sun, shade) is mirrored so the
+   tree stands on the left, clear of the text, and the shade comes from the
+   right. On .hero__scene, which GSAP only clips: on the video itself GSAP
+   would fold this `scale` into its own transform and turn it upside down */
+html[dir='rtl'] .hero__scene {
+  scale: -1 1;
+}
+
 /* ---------- content ---------- */
 
 .hero__content {
@@ -96,6 +104,11 @@
   height: 1px;
   background: linear-gradient(90deg, rgb(236 229 219 / 0.6), rgb(236 229 219 / 0));
   transform-origin: left;
+}
+
+html[dir='rtl'] .hero__rule {
+  background: linear-gradient(270deg, rgb(236 229 219 / 0.6), rgb(236 229 219 / 0));
+  transform-origin: right;
 }
 
 .hero__title {
@@ -139,7 +152,7 @@
 .hero__scroll {
   position: absolute;
   z-index: 10;
-  left: var(--hero-pad);
+  inset-inline-start: var(--hero-pad);
   bottom: clamp(70px, 13vh, 130px);
   display: flex;
   align-items: center;
@@ -173,7 +186,7 @@
 .hero__trail {
   position: absolute;
   z-index: 10;
-  left: calc(var(--hero-pad) + 12.5px);
+  inset-inline-start: calc(var(--hero-pad) + 12.5px);
   bottom: 0;
   width: 1px;
   height: clamp(50px, 11vh, 110px);

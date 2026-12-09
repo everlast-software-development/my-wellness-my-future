@@ -1,5 +1,27 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDown, Pause, Play, Quote, X } from 'lucide-react'
+import { pick } from '../../i18n/lang.js'
+
+const T = pick(
+  {
+    play: (t) => `Play video review: ${t.title}, ${t.name}`,
+    video: (t) => `Video review: ${t.title}, ${t.name}`,
+    resume: 'Resume video',
+    pause: 'Pause video',
+    close: 'Close video',
+    more: 'Read more',
+    less: 'Read less',
+  },
+  {
+    play: (t) => `شغّل الشهادة المصوّرة: ${t.title}، ${t.name}`,
+    video: (t) => `شهادة مصوّرة: ${t.title}، ${t.name}`,
+    resume: 'استئناف الفيديو',
+    pause: 'إيقاف الفيديو مؤقتًا',
+    close: 'إغلاق الفيديو',
+    more: 'اقرأ المزيد',
+    less: 'عرض أقل',
+  },
+)
 
 const COLLAPSED_LINES = 3
 const PLAY_EVENT = 'voices:play' // only one video plays at a time
@@ -181,7 +203,7 @@ export default function VideoCard({ t }) {
         className="voices__play"
         onClick={start}
         tabIndex={playing || expanded ? -1 : 0}
-        aria-label={`Play video review: ${t.title}, ${t.name}`}
+        aria-label={T.play(t)}
       >
         <span className="voices__play-icon" aria-hidden="true">
           <Play size={24} strokeWidth={0} fill="currentColor" />
@@ -200,7 +222,7 @@ export default function VideoCard({ t }) {
           <iframe
             ref={frameRef}
             src={src}
-            title={`Video review: ${t.title}, ${t.name}`}
+            title={T.video(t)}
             allow="autoplay; encrypted-media; picture-in-picture"
             onLoad={handleFrameLoad}
             tabIndex={-1}
@@ -210,7 +232,7 @@ export default function VideoCard({ t }) {
             type="button"
             className="voices__toggle"
             onClick={togglePause}
-            aria-label={paused ? 'Resume video' : 'Pause video'}
+            aria-label={paused ? T.resume : T.pause}
           >
             <span className="voices__toggle-icon" aria-hidden="true">
               {paused ? (
@@ -227,7 +249,7 @@ export default function VideoCard({ t }) {
             <span style={{ transform: `scaleX(${progress})` }} />
           </div>
 
-          <button type="button" className="voices__close" onClick={close} aria-label="Close video">
+          <button type="button" className="voices__close" onClick={close} aria-label={T.close}>
             <X size={18} strokeWidth={2} />
           </button>
         </div>
@@ -277,7 +299,7 @@ function Excerpt({ text, expanded, onToggle }) {
           onClick={onToggle}
           aria-expanded={expanded}
         >
-          {expanded ? 'Read less' : 'Read more'}
+          {expanded ? T.less : T.more}
           <ChevronDown size={15} strokeWidth={2} aria-hidden="true" />
         </button>
       )}

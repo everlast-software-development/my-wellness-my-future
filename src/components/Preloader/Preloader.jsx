@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { pick } from '../../i18n/lang.js'
+
+// the brand name under the logo (index.html holds the English)
+const NAME = pick('My Wellness My Future', 'صحتي مستقبلي')
 
 // When the CSS drawing in index.html finishes (draw 2.4s, fill ends 2.75s).
 const DRAWN_AT_S = 2.75
@@ -32,6 +36,8 @@ function Preloader({ progress, ready, onDrawn, onReveal }) {
       setDrawn(true)
       return
     }
+    const name = root.querySelector('.preloader__name')
+    if (name) name.textContent = NAME
     root.classList.add('is-live') // shows the name (the real font is loaded now)
     document.documentElement.classList.add('logo-intro') // navbar logo waits for ours
 

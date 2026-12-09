@@ -1,99 +1,277 @@
-import { useState } from 'react'
-import { Plus } from 'lucide-react'
-import { CATEGORIES, CONTACT, EXPLORE, MORE_LINKS, SOCIALS } from './footerContent.js'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import Pill, { PillArrow } from '../ui/Pill.jsx'
+import { pick } from '../../i18n/lang.js'
+import { CATEGORIES, CONTACT, EXPLORE, JOIN_URL, MORE_LINKS, SOCIALS } from './footerContent.js'
+import { botany, startMeadow } from './meadow.js'
 import './Footer.css'
+
+/*
+ * Footer: "meadow rise".
+ *   hero:  the cream page flows into a painted sky; rolling hills rise out
+ *          of a morning fog (./meadow.js) under the headline + a pill
+ *   body:  the nearest hill darkens into navy ground: wildflower line
+ *          drawings behind the brand, the email field, the link
+ *          columns and the socials, then a rule + copyright + legal
+ * Everything reveals once, when the footer is reached (class .is-in).
+ * Carries id="contact", so every "Contact us" button lands here.
+ */
+
+// heading: "*…*" = the italic serif accent; "\n" = line break
+const T = pick(
+  {
+    heading: 'Your wellness starts with a step\nand lasts a *lifetime*',
+    sub: 'Science, care and inspiration for a healthier, happier and more balanced tomorrow.',
+    tagline: 'Join a growing community taking charge of their physical, emotional and mental wellness.',
+    join: 'Join the community',
+    brand: 'My Wellness My Future',
+    toTop: 'My Wellness My Future, back to top',
+    nav: 'Footer',
+    explore: 'Explore',
+    wellness: 'Wellness',
+    visit: 'Visit us',
+    follow: 'Follow',
+    poweredBy: 'Powered by',
+    everlast: 'Everlast Wellness',
+    terms: 'Terms of use',
+    privacy: 'Privacy policy',
+    email: 'Email address',
+    placeholder: 'Enter your email',
+    send: 'Join',
+    sent: 'Sent',
+    incomplete: 'That address looks incomplete.',
+    empty: 'Add your email to join.',
+    opening: 'Your email app is opening. Just press send.',
+    mailSubject: 'Join My Wellness – My Future',
+    mailBody: (email) => `Hello,\n\nI'd like to join My Wellness – My Future.\nMy email: ${email}\n`,
+  },
+  {
+    heading: 'صحتك تبدأ بخطوة\nوتدوم *مدى الحياة*',
+    sub: 'العلم والرعاية والإلهام من أجل غدٍ أكثر صحة وسعادة وتوازنًا.',
+    tagline: 'انضم إلى مجتمع متنامٍ يأخذ بزمام عافيته الجسدية والعاطفية والذهنية.',
+    join: 'انضم إلى المجتمع',
+    brand: 'صحتي مستقبلي',
+    toTop: 'صحتي مستقبلي، العودة إلى الأعلى',
+    nav: 'روابط أسفل الصفحة',
+    explore: 'استكشف',
+    wellness: 'العافية',
+    visit: 'زورونا',
+    follow: 'تابعنا',
+    poweredBy: 'بدعم من',
+    everlast: 'إيفرلاست ويلنس',
+    terms: 'شروط الاستخدام',
+    privacy: 'سياسة الخصوصية',
+    email: 'البريد الإلكتروني',
+    placeholder: 'أدخل بريدك الإلكتروني',
+    send: 'انضم',
+    sent: 'تم الإرسال',
+    incomplete: 'يبدو أن هذا العنوان غير مكتمل.',
+    empty: 'أضف بريدك الإلكتروني للانضمام.',
+    opening: 'يجري فتح تطبيق البريد لديك، ما عليك سوى الضغط على إرسال.',
+    mailSubject: 'الانضمام إلى «صحتي – مستقبلي»',
+    mailBody: (email) => `مرحبًا،\n\nأودّ الانضمام إلى «صحتي – مستقبلي».\nبريدي الإلكتروني: ${email}\n`,
+  },
+)
 
 const SOCIAL_ICONS = { Instagram: InstagramIcon, TikTok: TikTokIcon, Snapchat: SnapchatIcon }
 
-/*
- * Footer — minimal, over the wildflower hills (with a dark veil).
- *   top:    one centred line + an email field with a "Join us" button
- *   middle: logo + name on the left; quick links, the ten wellness
- *           categories and address / contact on the right
- *   bar:    copyright + credit · social icons · terms & privacy
- * Normal content height (not a full screen). Carries id="contact", so every
- * "Contact us" button lands here.
- */
-function Footer() {
+function parseHeading(src) {
+  return src.split('\n').map((line) => {
+    const words = []
+    line.split('*').forEach((seg, k) => {
+      for (const w of seg.split(/\s+/)) if (w) words.push({ text: w, accent: k % 2 === 1 })
+    })
+    return words
+  })
+}
+
+const isEmail = (v) => /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i.test(v.trim())
+
+// reveal delay (ms) for one element
+const d = (ms) => ({ '--d': ms })
+
+// `base`: on other pages ("/"), in-page links like #faq point back home
+function Footer({ base = '' }) {
+  const to = (href) => (href.startsWith('#') ? `${base}${href}` : href)
+
+  const rootRef = useRef(null)
+  const heroRef = useRef(null)
+  const sceneRef = useRef(null)
+  const canvasRef = useRef(null)
+  const [inView, setInView] = useState(false)
+
+  useEffect(
+    () =>
+      startMeadow({
+        root: rootRef.current,
+        hero: heroRef.current,
+        scene: sceneRef.current,
+        canvas: canvasRef.current,
+        onReveal: () => setInView(true),
+      }),
+    [],
+  )
+
+  const lines = useMemo(() => parseHeading(T.heading), [])
+  const flowers = useMemo(() => botany(3, 9), [])
+  let wordIndex = 0
   const year = new Date().getFullYear()
 
   return (
-    <footer className="footer" id="contact">
-      <div className="footer__top">
-        <h2 className="footer__title">
-          Your wellness starts with a step — and lasts a lifetime
-        </h2>
-        <JoinForm />
+    <footer ref={rootRef} className={`footer${inView ? ' is-in' : ''}`} id="contact">
+      <div ref={sceneRef} className="footer__scene" aria-hidden="true">
+        <canvas ref={canvasRef} />
       </div>
 
-      <div className="footer__bottom">
-        <div className="footer__main">
-          <a href="#home" className="footer__brand" aria-label="My Wellness My Future, back to top">
-            <img src="/brand/logo.svg" alt="" width="110" height="110" />
-            <span>My Wellness My Future</span>
-          </a>
-
-          <nav className="footer__cols" aria-label="Footer">
-            <div className="footer__col">
-              <h3 className="footer__heading">Quick links</h3>
-              <ul>
-                {[...EXPLORE, ...MORE_LINKS].map((l) => (
-                  <li key={l.label}><a href={l.href}>{l.label}</a></li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="footer__col footer__col--wide">
-              <h3 className="footer__heading">Wellness categories</h3>
-              <ul className="footer__two">
-                {CATEGORIES.map((c) => (
-                  <li key={c.label}><a href={c.href}>{c.label} Wellness</a></li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="footer__col">
-              <h3 className="footer__heading">Address</h3>
-              <address className="footer__address">
-                <a href={CONTACT.mapUrl} target="_blank" rel="noreferrer">
-                  {CONTACT.address[0]}
-                  <br />
-                  {CONTACT.address[1]}
-                </a>
-              </address>
-
-              <h3 className="footer__heading footer__heading--gap">Contact</h3>
-              <ul>
-                <li><a href={CONTACT.phoneHref}><bdi>{CONTACT.phone}</bdi></a></li>
-                <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
-              </ul>
-            </div>
-          </nav>
+      <div ref={heroRef} className="footer__hero">
+        <h2 className="footer__title">
+          {lines.map((words, li) => (
+            <span className="footer__line" key={li}>
+              {words.map((w, wi) => (
+                <Fragment key={wi}>
+                  {wi > 0 ? ' ' : null}
+                  <span className={`footer__word${w.accent ? ' footer__word--accent' : ''}`}>
+                    <span className="footer__word-in" style={d((w.accent ? 900 : 520) + wordIndex++ * 75)}>
+                      {w.text}
+                    </span>
+                  </span>
+                </Fragment>
+              ))}
+            </span>
+          ))}
+        </h2>
+        <p className="footer__sub footer__rise" style={d(1150)}>
+          {T.sub}
+        </p>
+        <div className="footer__cta footer__rise" style={d(1300)}>
+          <Pill href={JOIN_URL} target="_blank" rel="noreferrer">
+            {T.join}
+          </Pill>
         </div>
+      </div>
 
-        <div className="footer__bar">
-          <p>
-            © {year} My Wellness My Future · Powered by{' '}
-            <a href="https://everlastwellness.com/" target="_blank" rel="noreferrer">Everlast Wellness</a>
-          </p>
+      <div className="footer__body">
+        <svg className="footer__botany" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          {flowers.map((f, i) => (
+            <g key={i}>
+              <path className="footer__draw" d={f.stem} pathLength={1} style={d(1400 + f.order * 900)} />
+              {f.parts.map((p, j) => (
+                <path key={j} className="footer__draw" d={p} pathLength={1} style={d(2100 + f.order * 900 + j * 90)} />
+              ))}
+            </g>
+          ))}
+        </svg>
 
-          <ul className="footer__socials" aria-label="Social media">
-            {SOCIALS.map((s) => {
-              const Icon = SOCIAL_ICONS[s.label]
-              return (
-                <li key={s.label}>
-                  <a href={s.href} target="_blank" rel="noreferrer" aria-label={s.label}>
-                    <Icon />
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
+        <div className="footer__wrap">
+          <div className="footer__grid">
+            <div className="footer__brand">
+              <a
+                href={base || '#home'}
+                className="footer__logo footer__rise"
+                style={d(1250)}
+                aria-label={T.toTop}
+              >
+                <img src="/brand/logo.svg" alt="" width="44" height="44" />
+                <span>{T.brand}</span>
+              </a>
+              <p className="footer__tag footer__rise" style={d(1380)}>
+                {T.tagline}
+              </p>
+              <JoinForm />
+            </div>
 
-          <ul className="footer__legal">
-            <li><a href="#">Terms of use</a></li>
-            <li><a href="#">Privacy policy</a></li>
-          </ul>
+            <nav className="footer__cols" aria-label={T.nav}>
+              <div className="footer__col">
+                <h3 className="footer__rise" style={d(1300)}>{T.explore}</h3>
+                <ul>
+                  {[...EXPLORE, ...MORE_LINKS].map((l, i) => (
+                    <li key={l.label} className="footer__rise" style={d(1380 + i * 55)}>
+                      <a className="leaf-link" href={to(l.href)}>
+                        {l.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="footer__col">
+                <h3 className="footer__rise" style={d(1390)}>{T.wellness}</h3>
+                <ul>
+                  {CATEGORIES.map((c, i) => (
+                    <li key={c.label} className="footer__rise" style={d(1470 + i * 45)}>
+                      <a className="leaf-link" href={c.href}>
+                        {c.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="footer__col">
+                <h3 className="footer__rise" style={d(1480)}>{T.visit}</h3>
+                <ul>
+                  <li className="footer__rise" style={d(1560)}>
+                    <a className="leaf-link" href={CONTACT.mapUrl} target="_blank" rel="noreferrer">
+                      <address>
+                        {CONTACT.address[0]}
+                        <br />
+                        {CONTACT.address[1]}
+                      </address>
+                    </a>
+                  </li>
+                  <li className="footer__rise" style={d(1615)}>
+                    <a className="leaf-link" href={CONTACT.phoneHref}>
+                      <bdi>{CONTACT.phone}</bdi>
+                    </a>
+                  </li>
+                  <li className="footer__rise" style={d(1670)}>
+                    <a className="leaf-link" href={`mailto:${CONTACT.email}`}>
+                      {CONTACT.email}
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="footer__col">
+                <h3 className="footer__rise" style={d(1570)}>{T.follow}</h3>
+                <ul className="footer__socials">
+                  {SOCIALS.map((s, i) => {
+                    const Icon = SOCIAL_ICONS[s.label]
+                    return (
+                      <li key={s.label} className="footer__rise" style={d(1670 + i * 60)}>
+                        <a className="footer__icon" href={s.href} target="_blank" rel="noreferrer" aria-label={s.label}>
+                          <Icon />
+                        </a>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            </nav>
+          </div>
+
+          <div className="footer__spacer" />
+
+          <div className="footer__bottom">
+            <span className="footer__rule" aria-hidden="true" />
+            <p className="footer__rise" style={d(1700)}>
+              © {year} {T.brand} · {T.poweredBy}{' '}
+              <a className="leaf-link footer__credit" href="https://everlastwellness.com/" target="_blank" rel="noreferrer">
+                {T.everlast}
+              </a>
+            </p>
+            <ul className="footer__legal footer__rise" style={d(1800)}>
+              <li>
+                <a className="leaf-link" href="#">
+                  {T.terms}
+                </a>
+              </li>
+              <li>
+                <a className="leaf-link" href="#">
+                  {T.privacy}
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
     </footer>
@@ -101,36 +279,87 @@ function Footer() {
 }
 
 /*
- * Email field + "Join us". There's no signup backend yet, so it opens the
- * visitor's email app with a short request to info@, their address filled in.
+ * Email field. There's no signup backend yet, so a valid address opens the
+ * visitor's email app with a short request to info@, their address filled
+ * in. States: idle → sending → done, or error (shakes, says why).
  */
 function JoinForm() {
   const [email, setEmail] = useState('')
+  const [state, setState] = useState('idle')
+  const [message, setMessage] = useState('')
 
   const submit = (e) => {
     e.preventDefault()
-    const body = `Hello,\n\nI'd like to join My Wellness – My Future.\nMy email: ${email}\n`
-    window.location.href =
-      `mailto:${CONTACT.email}?subject=${encodeURIComponent('Join My Wellness – My Future')}` +
-      `&body=${encodeURIComponent(body)}`
+    if (state === 'sending' || state === 'done') return
+    if (!isEmail(email)) {
+      setState('idle')
+      // re-trigger the shake on a repeat mistake
+      requestAnimationFrame(() => {
+        setState('error')
+        setMessage(email.trim() ? T.incomplete : T.empty)
+      })
+      return
+    }
+    setState('sending')
+    setMessage('')
+    setTimeout(() => {
+      window.location.href =
+        `mailto:${CONTACT.email}?subject=${encodeURIComponent(T.mailSubject)}` +
+        `&body=${encodeURIComponent(T.mailBody(email.trim()))}`
+      setState('done')
+      setMessage(T.opening)
+    }, 700)
   }
 
   return (
-    <form className="footer__form" onSubmit={submit}>
-      <label className="sr-only" htmlFor="footer-email">Your email</label>
+    <form className="footer__form footer__rise" style={d(1500)} data-state={state} onSubmit={submit} noValidate>
+      <label className="sr-only" htmlFor="footer-email">
+        {T.email}
+      </label>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M4.5 7.5l7.5 5.5 7.5-5.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      </svg>
       <input
         id="footer-email"
+        className="footer__input"
         type="email"
-        required
-        placeholder="Enter your email"
+        inputMode="email"
         autoComplete="email"
+        placeholder={T.placeholder}
         value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        disabled={state === 'sending' || state === 'done'}
+        aria-invalid={state === 'error'}
+        aria-describedby="footer-email-msg"
+        onChange={(e) => {
+          setEmail(e.target.value)
+          if (state === 'error') {
+            setState('idle')
+            setMessage('')
+          }
+        }}
       />
-      <button type="submit" className="footer__join">
-        Join us
-        <Plus size={16} strokeWidth={2} aria-hidden="true" />
+      <button className="footer__send" type="submit" aria-label={state === 'done' ? T.sent : T.send}>
+        <PillArrow className="pill__a1" />
+        <PillArrow className="pill__a2" />
+        <svg className="footer__spin" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+          <path d="M8 2.2a5.8 5.8 0 1 1-5.6 4.3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+        <svg className="footer__check" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+          <path
+            d="M3.5 8.4l3 3 6-6.6"
+            pathLength={1}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </button>
+      <p id="footer-email-msg" className="footer__msg" data-show={message ? 'true' : 'false'} aria-live="polite">
+        {message}
+      </p>
     </form>
   )
 }

@@ -1,0 +1,259 @@
+/* =========================================================
+   The site's default actions
+     .pill       action button (components/ui/Pill.jsx): a circle of
+                 colour grows from the pointer, the arrow swaps, the
+                 pill leans toward the pointer
+     .leaf-link  text link: a small leaf unfurls beside it on hover
+     .eyebrow    section label: small spaced capitals + a hairline
+                 (--center: hairlines both sides; --light: on dark)
+   Colours are variables, so a section can retune them.
+   ========================================================= */
+
+.pill {
+  /* resting */
+  --pill-bg: var(--ink);
+  --pill-ink: var(--paper);
+  --pill-edge: transparent;
+  --pill-dot: var(--paper);
+  --pill-dot-ink: var(--ink);
+  /* hovered */
+  --pill-fill: var(--color-blue);
+  --pill-fill-ink: #fff;
+  --pill-dot-on: var(--ink);
+  --pill-dot-on-ink: var(--paper);
+
+  --mx: 0px;
+  --my: 0px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding-block: 0;
+  padding-inline: 24px 6px;
+  border: 1px solid var(--pill-edge);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--pill-ink);
+  background: var(--pill-bg);
+  text-decoration: none;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: var(--pill-shadow, 0 12px 30px -14px rgb(19 28 43 / 0.55), 0 2px 6px -2px rgb(19 28 43 / 0.2));
+  translate: var(--mx) var(--my);
+  transition:
+    translate 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    color 0.45s ease,
+    border-color 0.45s ease,
+    scale 0.35s var(--ease-out);
+}
+
+/* the circle that fills the pill, grown from where the pointer is */
+.pill::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: var(--fx, 50%);
+  top: var(--fy, 50%);
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  border-radius: 50%;
+  background: var(--pill-fill);
+  transform: scale(0);
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pill__dot {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--pill-dot-ink);
+  background: var(--pill-dot);
+  overflow: hidden;
+  transition: background 0.45s ease, color 0.45s ease;
+}
+
+.pill__dot svg {
+  grid-area: 1 / 1;
+  width: 14px;
+  height: 14px;
+  transition: transform 0.52s cubic-bezier(0.65, 0, 0.25, 1);
+}
+
+.pill__dot .pill__a2 {
+  transform: translate(-150%, 150%);
+}
+
+/* right to left: the arrows point up and to the left; `scale` mirrors
+   their fly-out too, since it applies on top of the transform */
+html[dir='rtl'] .pill__dot svg {
+  scale: -1 1;
+}
+
+.pill:hover,
+.pill:focus-visible {
+  color: var(--pill-fill-ink);
+  border-color: var(--pill-fill);
+}
+
+.pill:hover::before,
+.pill:focus-visible::before {
+  transform: scale(1);
+}
+
+.pill:hover .pill__dot,
+.pill:focus-visible .pill__dot {
+  color: var(--pill-dot-on-ink);
+  background: var(--pill-dot-on);
+}
+
+.pill:hover .pill__a1,
+.pill:focus-visible .pill__a1 {
+  transform: translate(150%, -150%);
+}
+
+.pill:hover .pill__a2,
+.pill:focus-visible .pill__a2 {
+  transform: none;
+}
+
+.pill:active {
+  scale: 0.97;
+}
+
+.pill:focus-visible {
+  outline: 2px solid var(--pill-fill);
+  outline-offset: 3px;
+}
+
+/* outlined: on cream, next to other content */
+.pill--ghost {
+  --pill-shadow: none;
+  --pill-bg: transparent;
+  --pill-ink: var(--ink);
+  --pill-edge: rgb(31 44 64 / 0.22);
+  --pill-dot: var(--ink);
+  --pill-dot-ink: var(--paper);
+  --pill-fill: var(--ink);
+  --pill-fill-ink: var(--paper);
+  --pill-dot-on: var(--paper);
+  --pill-dot-on-ink: var(--ink);
+}
+
+/* light pill: on dark or green surfaces */
+.pill--light {
+  --pill-bg: var(--paper);
+  --pill-ink: var(--ink);
+  --pill-dot: var(--ink);
+  --pill-dot-ink: var(--paper);
+  --pill-fill: var(--ink);
+  --pill-fill-ink: var(--paper);
+  --pill-dot-on: var(--paper);
+  --pill-dot-on-ink: var(--ink);
+}
+
+/* ---------- text links: a leaf unfurls beside them ---------- */
+
+.leaf-link {
+  --leaf: currentColor;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  transition: color 0.35s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.leaf-link::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -13px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 6px 0;
+  background: var(--leaf);
+  opacity: 0;
+  transform: scale(0.2) rotate(-45deg);
+  transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.leaf-link:hover,
+.leaf-link:focus-visible {
+  transform: translateX(8px);
+}
+
+html[dir='rtl'] .leaf-link::before {
+  border-radius: 0 6px;
+  transform: scale(0.2) rotate(45deg);
+}
+
+html[dir='rtl'] .leaf-link:hover,
+html[dir='rtl'] .leaf-link:focus-visible {
+  transform: translateX(-8px);
+}
+
+.leaf-link:hover::before,
+.leaf-link:focus-visible::before {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .pill::before,
+  .pill__dot svg,
+  .leaf-link,
+  .leaf-link::before {
+    transition-duration: 0.01ms;
+  }
+}
+
+/* ---------- section labels: "OUR PHILOSOPHY ———" ---------- */
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 clamp(16px, 2.6vh, 26px);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--eyebrow-ink, var(--ink-soft));
+}
+
+.eyebrow::after,
+.eyebrow--center::before {
+  content: '';
+  flex: none;
+  width: clamp(56px, 10vw, 200px);
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.eyebrow--center {
+  justify-content: center;
+  text-align: center;
+}
+
+.eyebrow--center::before,
+.eyebrow--center::after {
+  width: clamp(32px, 5vw, 88px);
+}
+
+.eyebrow--light {
+  --eyebrow-ink: rgb(236 229 219 / 0.72);
+}

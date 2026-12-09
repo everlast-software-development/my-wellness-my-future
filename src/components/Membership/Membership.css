@@ -30,23 +30,6 @@
   margin-bottom: clamp(40px, 6vh, 64px);
 }
 
-.plans__eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 clamp(12px, 2vh, 20px);
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--color-sky);
-}
-
-.plans__eyebrow span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-sky);
-}
-
 .plans__title {
   max-width: 16em;
   margin: 0;
@@ -87,7 +70,8 @@
 
 .plans__switch-thumb {
   position: absolute;
-  inset: 5px auto 5px 5px;
+  inset-block: 5px;
+  inset-inline-start: 5px;
   width: calc(50% - 5px);
   border-radius: 999px;
   background: var(--color-blue);
@@ -103,6 +87,10 @@
 
 .plans__switch-thumb[data-billing='yearly'] {
   translate: 100% 0;
+}
+
+html[dir='rtl'] .plans__switch-thumb[data-billing='yearly'] {
+  translate: -100% 0;
 }
 
 .plans__switch-option {
@@ -224,54 +212,25 @@
 
 /* CTA: same single-pill style as the "Know us more" button */
 .plans__cta {
+  /* the shared .pill--ghost (components/ui/actions.css), full width */
   display: flex;
-  align-items: center;
   justify-content: space-between;
   height: 54px;
-  padding: 0 5px 0 24px;
-  border: 1px solid rgb(255 255 255 / 0.2);
-  border-radius: 999px;
-  font-size: 0.98rem;
-  font-weight: 600;
-  color: #fff;
-  transition: background 0.3s ease, border-color 0.3s ease;
+  padding-inline-start: 24px;
 }
 
-.plans__cta-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--color-deep);
-  background: #fff;
-}
-
-.plans__cta-icon svg {
-  transition: transform 0.35s var(--ease-out);
-}
-
-.plans__cta:hover {
-  border-color: var(--color-blue);
-  background: var(--color-blue);
-}
-
-.plans__cta:hover .plans__cta-icon svg {
-  transform: translateX(3px);
-}
-
+/* the featured (navy) plan: a solid leaf-green pill that fills cream */
 .plans__card--featured .plans__cta {
-  border-color: transparent;
-  background: var(--color-blue);
+  --pill-bg: var(--color-blue);
+  --pill-ink: #fff;
+  --pill-edge: transparent;
+  --pill-dot: #fff;
+  --pill-dot-ink: var(--color-blue);
+  --pill-fill: var(--paper);
+  --pill-fill-ink: var(--ink);
+  --pill-dot-on: var(--ink);
+  --pill-dot-on-ink: var(--paper);
   box-shadow: 0 10px 24px rgb(111 140 92 / 0.3);
-}
-
-.plans__card--featured .plans__cta:hover {
-  background: var(--color-ocean);
-}
-
-.plans__card--featured .plans__cta-icon {
-  color: var(--color-blue);
 }
 
 .plans__secure {

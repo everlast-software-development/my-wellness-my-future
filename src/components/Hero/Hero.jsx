@@ -1,5 +1,27 @@
 import { ArrowRight } from 'lucide-react'
+import { pick } from '../../i18n/lang.js'
 import './Hero.css'
+
+const T = pick(
+  {
+    eyebrow: 'Live healthier. Longer.',
+    line1: 'My Wellness.',
+    line2: 'My Future.',
+    sub1: 'A more thoughtful approach to your health,',
+    sub2: 'for a healthier and more balanced life.',
+    scroll: 'Scroll to explore',
+    cta: 'Discover our programs',
+  },
+  {
+    eyebrow: 'عِش بصحة أفضل. لعمر أطول.',
+    line1: 'صحتي.',
+    line2: 'مستقبلي.',
+    sub1: 'نهجٌ أكثر عناية بصحتك،',
+    sub2: 'لحياة أكثر صحة وتوازنًا.',
+    scroll: 'مرّر للاستكشاف',
+    cta: 'اكتشف برامجنا',
+  },
+)
 
 /*
  * Hero — the tree-of-life lake video.
@@ -43,23 +65,23 @@ function Hero({ onReady }) {
 
       <div className="hero__content">
         <p className="hero__eyebrow">
-          <span>Live healthier. Longer.</span>
+          <span>{T.eyebrow}</span>
           <i className="hero__rule" />
         </p>
 
         <h1 className="hero__title">
           <span className="hero__mask">
-            <span className="hero__line">My Wellness.</span>
+            <span className="hero__line">{T.line1}</span>
           </span>
           <span className="hero__mask">
-            <span className="hero__line hero__line--accent">My Future.</span>
+            <span className="hero__line hero__line--accent">{T.line2}</span>
           </span>
         </h1>
 
         <p className="hero__subtitle">
-          A more thoughtful approach to your health,{' '}
+          {T.sub1}{' '}
           <br />
-          for a healthier and more balanced life.
+          {T.sub2}
         </p>
       </div>
 
@@ -70,14 +92,14 @@ function Hero({ onReady }) {
           <span className="hero__mouse" aria-hidden="true">
             <i />
           </span>
-          Scroll to explore
+          {T.scroll}
         </a>
         <span className="hero__trail" aria-hidden="true" />
       </div>
 
       {/* shown inside the card once the hero has shrunk */}
       <a href="#services" className="hero__card-cta" tabIndex={-1}>
-        Discover our programs
+        {T.cta}
         <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
       </a>
     </section>

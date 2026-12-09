@@ -1,0 +1,569 @@
+/* =========================================================
+   About page — dark page head (like the home hero), then the
+   "Who We Are" section on cream (like the home page's light
+   sections). Same layout as the live site's About Us page.
+   ========================================================= */
+
+/* ---------- Who We Are: photo left, copy right, in a centred 1440px
+   container. The two columns stay in sync: the
+   photo stretches to the copy's height (and never below a floor), so
+   they always start and end together ---------- */
+
+.who {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(32px, 4.5vw, 80px);
+  padding-block: clamp(80px, 14vh, 170px);
+  padding-inline: var(--about-inline);
+  color: var(--ink);
+  background: rgb(var(--night));
+}
+
+.who__media {
+  position: relative;
+  min-height: clamp(380px, 42vw, 620px);
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.who__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 42% 50%;
+}
+
+.who__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.who__title {
+  margin: clamp(20px, 3vh, 30px) 0 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2.4rem, 3.4vw, 4rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+
+.who__text {
+  margin: clamp(20px, 3vh, 30px) 0 0;
+  font-size: clamp(0.95rem, 0.85vw, 1.02rem);
+  line-height: 1.75;
+  text-align: justify;
+  color: var(--ink-soft);
+}
+
+.who__story {
+  position: relative;
+  align-self: stretch;
+  margin: clamp(28px, 4vh, 44px) 0 0;
+  padding-block: clamp(22px, 3vh, 30px) 0;
+  padding-inline: clamp(22px, 2vw, 32px) 0;
+  border-top: 1px solid rgb(31 44 64 / 0.14);
+}
+
+/* a leaf-green stem down the quote's left side */
+.who__story::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: clamp(22px, 3vh, 30px);
+  bottom: 4px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(#6f8c5c, rgb(111 140 92 / 0.15));
+}
+
+.who__story-title {
+  margin-bottom: 12px;
+}
+
+.who__story-text {
+  margin: 0;
+}
+
+.who__story-text p {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.3rem, 1.5vw, 1.65rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+/* ---------- Our Goals: a rounded navy panel in the same container as
+   Who We Are. The heading centred on top; below, three goals | the photo
+   (an arch) | three goals ---------- */
+
+.goals {
+  position: relative;
+  margin-inline: var(--about-inline);
+  padding: clamp(48px, 5.5vw, 96px) clamp(24px, 4vw, 72px) clamp(36px, 4vw, 64px);
+  border-radius: clamp(24px, 2.4vw, 36px);
+  overflow: hidden;
+  box-shadow: 0 40px 90px -40px rgb(19 28 43 / 0.45);
+  color: #f4efe8;
+  background:
+    radial-gradient(50% 60% at 0% 0%, rgb(47 63 90 / 0.45), transparent 70%),
+    #131c2b;
+}
+
+/* a soft sweeping shape in the top-right corner */
+.goals::before {
+  content: '';
+  position: absolute;
+  top: -38vw;
+  right: -14vw;
+  width: 52vw;
+  height: 52vw;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(70 90 125 / 0.28), transparent);
+  box-shadow: inset 0 0 0 1px rgb(236 229 219 / 0.05);
+  pointer-events: none;
+}
+
+.goals__head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 52rem;
+  margin: 0 auto clamp(40px, 6vh, 72px);
+  text-align: center;
+}
+
+.goals__title {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2.6rem, 4vw, 4.4rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.goals__title em {
+  position: relative;
+  display: inline-block;
+  font-style: italic;
+  color: #e3c9a8; /* sand */
+}
+
+.goals__swash {
+  position: absolute;
+  left: -10%;
+  bottom: -0.42em;
+  width: 120%;
+  height: 0.42em;
+  fill: none;
+  stroke: #cfb497;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.goals__text {
+  max-width: 30em;
+  margin: clamp(26px, 3.6vh, 38px) 0 0;
+  font-size: clamp(1rem, 1.15vw, 1.15rem);
+  line-height: 1.6;
+  color: rgb(236 229 219 / 0.75);
+}
+
+/* ---- the row: cards | photo | cards ---- */
+
+.goals__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(16px, 1.6vw, 28px);
+}
+
+.goals__list {
+  display: grid;
+  grid-auto-rows: 1fr; /* the three cards share the height evenly */
+  gap: clamp(14px, 1.2vw, 20px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* the photo: an arch, as tall as the cards beside it, with a thin sand
+   line tracing it just outside */
+.goals__photo {
+  --goals-r: 999px 999px 26px 26px;
+  position: relative;
+  min-height: 420px;
+  margin: 12px 12px 0;
+}
+
+.goals__photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: var(--goals-r);
+}
+
+.goals__photo::after {
+  content: '';
+  position: absolute;
+  inset: -12px -12px 0;
+  border: 1px solid rgb(207 180 151 / 0.5);
+  border-bottom: 0;
+  border-radius: var(--goals-r);
+  pointer-events: none;
+}
+
+.goal {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 1.6vw, 28px);
+  min-height: 190px;
+  padding: clamp(22px, 2vw, 32px) clamp(20px, 2vw, 30px) clamp(40px, 4vh, 48px);
+  border: 1px solid rgb(236 229 219 / 0.13);
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015));
+  transition: border-color 0.4s ease, background 0.4s ease, translate 0.4s var(--ease-cinema, ease);
+}
+
+/* sand circle with a dark line icon */
+.goal__icon {
+  display: grid;
+  place-items: center;
+  width: clamp(68px, 5.4vw, 88px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #1f2c40;
+  background: #e3c9a8;
+}
+
+/* the hairline between the icon and the text */
+.goal__body {
+  padding-inline-start: clamp(16px, 1.6vw, 28px);
+  border-inline-start: 1px solid rgb(236 229 219 / 0.16);
+}
+
+.goal__title {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.6rem, 1.9vw, 2.1rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.goal__text {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: rgb(236 229 219 / 0.68);
+}
+
+.goal__arrow {
+  position: absolute;
+  inset-inline-end: 18px;
+  bottom: 16px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgb(236 229 219 / 0.45);
+  border-radius: 50%;
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+@media (hover: hover) {
+  .goal:hover {
+    translate: 0 -4px;
+    border-color: rgb(207 180 151 / 0.4);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03));
+  }
+
+  .goal:hover .goal__arrow {
+    color: #1f2c40;
+    border-color: #e3c9a8;
+    background: #e3c9a8;
+  }
+}
+
+/* closing divider: two lines and a lotus */
+.goals__end {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: clamp(32px, 5vh, 56px);
+}
+
+.goals__end::before,
+.goals__end::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgb(207 180 151 / 0.35);
+}
+
+.goals__lotus {
+  width: 40px;
+  height: 24px;
+  fill: none;
+  stroke: #cfb497;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+/* tablets: the photo across the top, the two lists of three under it */
+@media (max-width: 1200px) {
+  .goals__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .goals__photo {
+    --goals-r: 26px;
+    grid-column: 1 / -1;
+    order: -1;
+    min-height: 0;
+    aspect-ratio: 16 / 8;
+    margin: 0 0 8px;
+  }
+
+  .goals__photo::after {
+    display: none;
+  }
+}
+
+/* ---------- Our Mission & Vision: a centred head, then two "chapters".
+   Each chapter is a soft tinted card (mission: sage, vision: warm sand)
+   with the photo framed inside it; the photo swaps sides between them.
+   Text: a big serif numeral, the chapter title, the first sentence as a
+   serif lead, the rest as body copy. ---------- */
+
+.mv {
+  position: relative;
+  padding: clamp(90px, 15vh, 180px) var(--about-inline) clamp(90px, 14vh, 170px);
+  color: var(--ink);
+  background: rgb(var(--night));
+}
+
+.mv__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 48rem;
+  margin: 0 auto clamp(48px, 7vh, 88px);
+  text-align: center;
+}
+
+.mv__title {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2.4rem, 3.8vw, 4.4rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.mv__title em {
+  color: #9c7c5b; /* sand, deep enough for cream */
+}
+
+.mv__intro {
+  max-width: 34em;
+  margin: clamp(20px, 3vh, 30px) 0 0;
+  font-size: clamp(1rem, 1.15vw, 1.15rem);
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.mv__chapters {
+  display: grid;
+  gap: clamp(20px, 2.4vw, 36px);
+}
+
+.mv__chapter {
+  --mv-tint: #e9ece1; /* pale sage */
+  --mv-accent: #6f8c5c; /* leaf green */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(8px, 1vw, 16px);
+  padding: clamp(10px, 0.9vw, 14px);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: clamp(24px, 2.2vw, 32px);
+  background: var(--mv-tint);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 24px 60px -36px rgb(31 44 64 / 0.28);
+}
+
+.mv__chapter--vision {
+  --mv-tint: #efe5d7; /* warm sand */
+  --mv-accent: #9c7c5b; /* sand */
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+}
+
+/* the vision chapter: photo on the right */
+.mv__chapter--vision .mv__photo {
+  order: 2;
+}
+
+.mv__photo {
+  position: relative;
+  min-height: clamp(320px, 34vw, 520px);
+  border-radius: clamp(16px, 1.6vw, 22px);
+  overflow: hidden;
+  background: #e4ddd2;
+}
+
+.mv__photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mv__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(24px, 3.6vw, 64px);
+}
+
+.mv__meta {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(14px, 1.4vw, 22px);
+  padding-bottom: clamp(16px, 2.2vh, 22px);
+  border-bottom: 1px solid rgb(31 44 64 / 0.12);
+}
+
+/* a big, quiet numeral in the chapter's accent */
+.mv__num {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(3rem, 4.4vw, 4.8rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 0.8;
+  font-variant-numeric: lining-nums; /* "01", not the old-style "OI" */
+  color: var(--mv-accent);
+}
+
+.mv__chapter-title {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.8rem, 2.3vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.mv__lead {
+  margin: clamp(18px, 2.6vh, 26px) 0 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.3rem, 1.6vw, 1.65rem);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.mv__text {
+  margin: 14px 0 0;
+  font-size: clamp(0.95rem, 0.95vw, 1.02rem);
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+@media (hover: hover) {
+  .mv__chapter:hover .mv__photo img {
+    transform: scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv__photo img {
+    transition: none;
+  }
+}
+
+/* tablets and phones: the photo on top of each chapter */
+@media (max-width: 899px) {
+  .mv {
+    padding-block: 72px 88px;
+  }
+
+  .mv__chapter,
+  .mv__chapter--vision {
+    grid-template-columns: 1fr;
+  }
+
+  .mv__chapter--vision .mv__photo {
+    order: 0;
+  }
+
+  .mv__photo {
+    min-height: 0;
+    aspect-ratio: 3 / 2;
+  }
+
+  .mv__body {
+    padding: 22px 14px 18px;
+  }
+}
+
+/* ---------- phones / narrow ---------- */
+
+@media (max-width: 899px) {
+  .goals__row {
+    grid-template-columns: 1fr;
+  }
+
+  .goals__photo {
+    aspect-ratio: 4 / 3;
+  }
+
+  .goal {
+    min-height: 0;
+  }
+
+  .goals {
+    padding: 32px 20px;
+  }
+}
+
+/* tablets and down: stack (photo on top) — two columns get too narrow
+   for this much text */
+@media (max-width: 1100px) {
+  .who {
+    grid-template-columns: 1fr;
+    padding-block: clamp(64px, 10vh, 110px);
+  }
+
+  .who__media {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .who__text {
+    text-align: start;
+  }
+}
+
+@media (max-width: 599px) {
+  .who__media {
+    aspect-ratio: 4 / 3;
+    border-radius: 18px;
+  }
+}

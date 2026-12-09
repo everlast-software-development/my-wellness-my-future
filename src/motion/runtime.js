@@ -4,7 +4,8 @@ import { heroMotion } from './hero.js'
 import { sceneMotion } from './scenes.js'
 import { sectionMotion } from './sections.js'
 import { microMotion } from './micro.js'
-import { backgroundMotion } from './background.js'
+import { backgroundMotion, setPageTheme } from './background.js'
+import { vineMotion } from './vine.js'
 
 /*
  * Motion runtime: GSAP, Lenis and every scroll animation.
@@ -25,14 +26,17 @@ import { backgroundMotion } from './background.js'
  * Each module uses gsap.matchMedia(), so animations rebuild themselves at
  * breakpoint changes and vanish for prefers-reduced-motion.
  */
-export function startMotion() {
+export function startMotion({ hero = true } = {}) {
   // Lenis smooth scrolling, driven by GSAP's ticker so ScrollTrigger stays
   // in sync with the smoothed scroll (skipped for reduced motion)
   let lenis = null
   let tick = null
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     lenis = new Lenis({
-      lerp: 0.09, // lower = smoother / floatier
+      // every scroll glides for 1.2s on an ease-out "expo" curve: quick to
+      // respond, long soft settle (wheel distance itself is left as-is)
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       anchors: true, // smooth-scroll for in-page links like #about
     })
     window.__lenis = lenis // the Promise pin settles through it (scenes.js)
@@ -43,7 +47,10 @@ export function startMotion() {
   }
 
   // pins first, top to bottom: hero, then the scenes (promise)
-  const modules = [heroMotion(), sceneMotion(), sectionMotion(), microMotion(), backgroundMotion()]
+  // (pages without the hero — About — get a dark page head instead)
+  const modules = [hero ? heroMotion() : pageHeadMotion(), sceneMotion(), sectionMotion(), microMotion(), backgroundMotion()]
+  // after the pins, so it measures the page's full scroll length
+  if (hero) modules.push(vineMotion())
 
   ScrollTrigger.sort()
   ScrollTrigger.refresh()
@@ -60,6 +67,25 @@ export function startMotion() {
     lenis?.destroy()
     delete window.__lenis
   }
+}
+
+/* pages without the hero: the menu is light-on-dark over the dark page
+   head and any other dark section ([data-dark]), dark-on-light elsewhere
+   (the footer switches it itself, in background.js) */
+function pageHeadMotion() {
+  const darks = gsap.utils.toArray('.page-head, [data-dark]')
+  if (!darks.length) return null
+  setPageTheme('dark')
+  const underFooter = () => (document.querySelector('#contact')?.getBoundingClientRect().top ?? Infinity) <= 60
+  const triggers = darks.map((el) =>
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 60px',
+      end: 'bottom 60px',
+      onToggle: (self) => !underFooter() && setPageTheme(self.isActive ? 'dark' : 'light'),
+    }),
+  )
+  return { revert: () => triggers.forEach((t) => t.kill()) }
 }
 
 export { gsap }

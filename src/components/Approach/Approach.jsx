@@ -1,6 +1,9 @@
-import { ArrowRight } from 'lucide-react'
+import Pill from '../ui/Pill.jsx'
 import { MISSION, PROMISE, VISION, withItalics } from './approachContent.jsx'
+import { pick } from '../../i18n/lang.js'
 import './Approach.css'
+
+const T = pick({ consult: 'Book a consultation' }, { consult: 'احجز استشارة' })
 
 /*
  * "Our promise" after "How we care": a tall photo with three floating
@@ -12,10 +15,9 @@ import './Approach.css'
 
 function Consult() {
   return (
-    <a href="#contact" className="consult">
-      Book a consultation
-      <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
-    </a>
+    <Pill href="#contact" variant="ghost" className="consult">
+      {T.consult}
+    </Pill>
   )
 }
 

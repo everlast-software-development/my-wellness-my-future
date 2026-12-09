@@ -3,10 +3,15 @@ import Preloader from './components/Preloader/Preloader.jsx'
 import Navbar from './components/Navbar/Navbar.jsx'
 import Hero from './components/Hero/Hero.jsx'
 import useHeroAssets from './hooks/useHeroAssets.js'
+import { initCurtain, introSeen, liftCurtain, markIntroSeen } from './transition/curtain.js'
+
+// the intro loader plays on the first page of a visit only
+const SKIP_INTRO = introSeen()
 
 // All stylesheets stay in the main bundle, in cascade order. The sections
 // are loaded lazily below, but their CSS must still come before the theme
 // layers (light / fit-screen / glass).
+import './components/ui/actions.css' // default buttons + links (sections tune them)
 import './components/Navbar/Navbar.css'
 import './components/Hero/Hero.css'
 import './components/Approach/Approach.css'
@@ -67,6 +72,7 @@ function App() {
   const { sections, allMounted } = useProgressiveSections()
 
   // GSAP + Lenis + scroll animations: fetched once the logo has drawn
+  // (or straight away when there's no intro)
   const [motion, setMotion] = useState(null)
   const onDrawn = useCallback(() => {
     import('./motion/runtime.js').then((m) => setMotion(m))
@@ -74,11 +80,36 @@ function App() {
 
   // the page "starts" when the overlay lifts
   const [ready, setReady] = useState(false)
-  const onReveal = useCallback(() => setReady(true), [])
+  const onReveal = useCallback(() => {
+    markIntroSeen()
+    setReady(true)
+  }, [])
+
+  // links to the other pages: the curtain transition
+  useEffect(() => initCurtain(), [])
+
+  // no intro: drop the loader markup, start as soon as the page is built
+  useEffect(() => {
+    if (!SKIP_INTRO) return
+    document.getElementById('boot')?.remove()
+    onDrawn()
+  }, [onDrawn])
+  useEffect(() => {
+    if (SKIP_INTRO && allMounted && motion) setReady(true)
+  }, [allMounted, motion])
 
   useEffect(() => {
     if (!ready || !motion) return
-    return motion.startMotion()
+    const stop = motion.startMotion()
+    // arrived with a #section (e.g. from the About page's menu): go there
+    // before the curtain lifts
+    const target = location.hash && document.querySelector(location.hash)
+    if (target) {
+      if (window.__lenis) window.__lenis.scrollTo(target, { immediate: true, force: true })
+      else target.scrollIntoView()
+    }
+    liftCurtain()
+    return stop
   }, [ready, motion])
 
   // no scrolling while the loader is up
@@ -91,12 +122,14 @@ function App() {
 
   return (
     <>
-      <Preloader
-        progress={progress}
-        ready={loaded && allMounted && !!motion}
-        onDrawn={onDrawn}
-        onReveal={onReveal}
-      />
+      {!SKIP_INTRO && (
+        <Preloader
+          progress={progress}
+          ready={loaded && allMounted && !!motion}
+          onDrawn={onDrawn}
+          onReveal={onReveal}
+        />
+      )}
 
       {/* The page renders (and loads) behind the loader; its entrance
           animations are held until data-ready flips to true. */}

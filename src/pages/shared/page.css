@@ -1,0 +1,120 @@
+@import "@fontsource/cormorant-garamond/latin-400.css";
+@import "@fontsource/cormorant-garamond/latin-500.css";
+
+/* =========================================================
+   Shared by the inner pages (About, Programs & Services):
+   the dark page head — title + breadcrumb inside a curved line —
+   and the cream sections' container (.subpage on the page root)
+   ========================================================= */
+
+/* ---------- page head: title + breadcrumb inside a curved line ---------- */
+
+.page-head {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(150px, 22vh, 210px) 20px clamp(120px, 18vh, 200px);
+  text-align: center;
+  color: #f4efe8;
+  background:
+    radial-gradient(60% 80% at 50% 0%, rgb(47 63 90 / 0.55), transparent 70%),
+    #131c2b;
+}
+
+/* the title block; the line is placed against it, so it always dips
+   below the breadcrumb whatever the title's size */
+.page-head__inner {
+  position: relative;
+}
+
+/* the curved line: full width, centred on its
+   heading, dipping below it */
+.curve-line {
+  position: absolute;
+  left: 50%;
+  width: 100vw;
+  height: 262px;
+  translate: -50% 0;
+  fill: none;
+  stroke: rgb(207 180 151 / 0.45); /* sand */
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.page-head__line {
+  top: -44px;
+}
+
+.page-head__title {
+  position: relative;
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(3.4rem, 7vw, 6.4rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.page-head__crumbs ol {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  margin: clamp(26px, 4vh, 40px) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(1rem, 1.4vw, 1.3rem);
+}
+
+.page-head__crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.page-head__crumbs a {
+  color: #f4efe8;
+  transition: color 0.3s ease;
+}
+
+.page-head__crumbs a:hover {
+  color: #cfb497;
+}
+
+.page-head__crumbs [aria-current] {
+  color: #cfb497;
+}
+
+/* one container for the cream sections of every inner page: content
+   centred at --about-max, never closer than the gutter */
+.subpage {
+  --about-max: 1440px;
+  --about-gutter: clamp(20px, 6.5vw, 96px);
+  --about-inline: max(var(--about-gutter), (100% - var(--about-max)) / 2);
+}
+
+@media (max-width: 899px) {
+  .curve-line {
+    display: none;
+  }
+}
+
+/* phones: a three-step trail stays on one line (or wraps whole steps) */
+@media (max-width: 599px) {
+  .page-head__crumbs ol {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    font-size: 0.95rem;
+  }
+
+  .page-head__crumbs li {
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  .page-head__crumbs svg {
+    width: 16px;
+    height: 16px;
+  }
+}

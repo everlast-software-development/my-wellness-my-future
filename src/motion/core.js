@@ -69,13 +69,16 @@ export function revealHeading(el, { start = 'top 82%', delay = 0, stagger = 0.11
 }
 
 /*
- * Word-by-word blur reveal, tied to the scroll position: each word starts
- * faint and out of focus and sharpens in turn as the heading moves up the
- * screen (scrolling back reverses it). Italic <em> words split too.
+ * Word-by-word blur reveal: once the heading reaches `start`, each word
+ * sharpens in turn from faint and out of focus, and plays to the end
+ * (it isn't tied to the scroll, so it never stops half-blurred). Italic
+ * <em> words split too.
  */
-export function blurWords(el, { trigger = el, start = 'top 85%', end = 'top 40%', scrub = 0.4 } = {}) {
+export function blurWords(el, { trigger = el, start = 'top 85%' } = {}) {
   if (!el) return null
   const split = SplitText.create(el, { type: 'words', wordsClass: 'blur-word' })
+  // plays through once when it's reached (not tied to the scroll position,
+  // so a heading is never left half-blurred)
   const tween = gsap.fromTo(
     split.words,
     { opacity: 0.06, filter: 'blur(10px)', yPercent: 14 },
@@ -83,9 +86,11 @@ export function blurWords(el, { trigger = el, start = 'top 85%', end = 'top 40%'
       opacity: 1,
       filter: 'blur(0px)',
       yPercent: 0,
-      ease: 'none',
-      stagger: 0.15,
-      scrollTrigger: { trigger, start, end, scrub },
+      duration: 1.1,
+      ease: 'cinema',
+      stagger: 0.07,
+      clearProps: 'filter',
+      scrollTrigger: { trigger, start, once: true },
     },
   )
   return { split, tween }

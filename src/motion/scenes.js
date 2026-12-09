@@ -24,9 +24,9 @@ export function sceneMotion() {
     /* ---------- blur reveals + rises ---------- */
     gsap.utils.toArray('[data-blur-words]').forEach((el) => {
       // the Promise cards pin with their section: their lines sharpen as
-      // the section arrives, so they're all clear by the time it pins
+      // the section arrives, so they're clear by the time it pins
       const inPin = d && promise?.contains(el)
-      const r = blurWords(el, inPin ? { trigger: promise, start: 'top 75%', end: 'top 5%' } : undefined)
+      const r = blurWords(el, inPin ? { trigger: promise, start: 'top 60%' } : undefined)
       if (r) cleanups.push(() => r.split.revert())
     })
 

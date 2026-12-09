@@ -1,273 +1,634 @@
 /* =========================================================
-   Footer — minimal, full screen, over the wildflower hills
+   Footer: "meadow rise" (Footer.jsx, meadow.js)
+   cream sky + painted hills on top, leaf-green ground below
+   (the pricing green, a shade deeper so cream text reads on it)
    ========================================================= */
 
 .footer {
+  /* the sky + hills band (taller only if the text needs it) */
+  --footer-hero: clamp(520px, 74svh, 780px);
+  --footer-ground: #4e6a40;
+  --footer-text: var(--color-cloud);
+  --footer-muted: rgb(236 229 219 / 0.8);
+  --footer-line: rgb(236 229 219 / 0.2);
+  --footer-error: #e8a48f;
+
   position: relative;
   z-index: 2;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  color: #fff;
-  /* dark veil over the whole photo so it stays subtle behind the text;
-     fades in from the page colour at the top */
-  background:
-    linear-gradient(180deg,
-      rgb(var(--night)) 0%,
-      rgb(0 0 0 / 0.72) 18%,
-      rgb(0 0 0 / 0.6) 50%,
-      rgb(0 0 0 / 0.66) 80%,
-      rgb(0 0 0 / 0.8) 100%),
-    url('/nature/wildflowers.webp') center 70% / cover no-repeat,
-    rgb(var(--night));
-}
-
-.footer a {
-  cursor: pointer;
+  overflow: hidden;
+  color: var(--footer-text);
+  background: var(--footer-ground);
 }
 
 .footer :focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid currentColor;
   outline-offset: 3px;
 }
 
-/* ---------- top: headline + email ---------- */
+/* ---------- the painted scene ---------- */
 
-.footer__top {
+.footer__scene {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  height: var(--footer-hero);
+  pointer-events: none;
+  /* the page colour until the first frame is painted; navy at the bottom
+     so no light seam shows at the canvas edge on fractional zoom levels */
+  background: linear-gradient(rgb(var(--night)) 55%, var(--footer-ground) 85%);
+}
+
+.footer__scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- hero: headline, line, pill ---------- */
+
+.footer__hero {
+  position: relative;
+  z-index: 2;
   display: flex;
+  flex: none;
   flex-direction: column;
   align-items: center;
-  padding: clamp(96px, 14vh, 140px) clamp(20px, 4vw, 72px) 0;
+  /* the text sits in the middle of the screen */
+  justify-content: center;
+  min-height: var(--footer-hero);
+  padding: 96px 20px;
   text-align: center;
 }
 
 .footer__title {
-  max-width: 17em;
+  max-width: 17ch;
   margin: 0;
-  font-size: clamp(1.8rem, 3vw, 2.9rem);
+  font-size: clamp(2.4rem, 5.4vw, 5.4rem);
   font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--ink);
   text-wrap: balance;
-  text-shadow: 0 2px 24px rgb(0 0 0 / 0.25);
 }
 
+.footer__line {
+  display: block;
+}
+
+/* each word rises out of its own mask */
+.footer__word {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.04em 0.06em 0.16em;
+  margin: -0.04em -0.06em -0.16em;
+  vertical-align: top;
+}
+
+.footer__word-in {
+  display: inline-block;
+  transform: translate3d(0, 108%, 0) rotate(4deg);
+  transform-origin: 0 100%;
+  transition: transform 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+
+/* the accent is written in: italic serif, wiped in from the left */
+.footer__word--accent .footer__word-in {
+  padding-inline-end: 0.06em;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.12em;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--sand-deep);
+  transform: translate3d(-0.08em, 0, 0) skewX(-10deg);
+  clip-path: inset(-20% 100% -30% -5%);
+  filter: blur(6px);
+  opacity: 0.2;
+  transition:
+    clip-path 1.4s cubic-bezier(0.65, 0, 0.25, 1),
+    transform 1.6s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 1.1s ease,
+    opacity 0.9s ease;
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+
+/* right to left: the words tip from their right foot and the accent is
+   wiped in from the right */
+html[dir='rtl'] .footer__word-in {
+  transform: translate3d(0, 108%, 0) rotate(-4deg);
+  transform-origin: 100% 100%;
+}
+
+html[dir='rtl'] .footer__word--accent .footer__word-in {
+  transform: translate3d(0.08em, 0, 0) skewX(10deg);
+  clip-path: inset(-20% -5% -30% 100%);
+}
+
+.footer.is-in .footer__word-in {
+  transform: none;
+}
+
+.footer.is-in .footer__word--accent .footer__word-in {
+  clip-path: inset(-20% -10% -30% -5%);
+  filter: blur(0);
+  opacity: 1;
+}
+
+html[dir='rtl'] .footer.is-in .footer__word--accent .footer__word-in {
+  clip-path: inset(-20% -5% -30% -10%);
+}
+
+.footer__sub {
+  max-width: 44ch;
+  margin: clamp(16px, 2.2vw, 26px) 0 0;
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.footer__cta {
+  margin-top: clamp(22px, 2.8vw, 34px);
+}
+
+/* everything else fades up, unblurring */
+.footer__rise {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  filter: blur(4px);
+  transition:
+    opacity 0.9s ease,
+    transform 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.9s ease;
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+
+.footer.is-in .footer__rise {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
+/* ---------- body ---------- */
+
+.footer__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+/* wildflower line drawings, swaying behind the content */
+.footer__botany {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 0;
+  width: max(100%, 1100px);
+  height: 92%;
+  color: var(--footer-text);
+  opacity: 0.09;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.footer__draw {
+  fill: none;
+  stroke: currentColor;
+  /* in drawing units (the drawing is scaled ~1–1.6×). No
+     vector-effect: non-scaling-stroke: with pathLength it makes Chrome
+     cut every line short, leaving the flower heads floating */
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.4s cubic-bezier(0.45, 0, 0.2, 1);
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+
+.footer.is-in .footer__draw {
+  stroke-dashoffset: 0;
+}
+
+.footer__wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(28px, 4vw, 52px) clamp(20px, 3.4vw, 48px) 28px;
+}
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+}
+
+@media (min-width: 1000px) {
+  .footer__grid {
+    grid-template-columns: minmax(280px, 1fr) minmax(0, 2.2fr);
+    gap: clamp(48px, 5vw, 88px);
+  }
+}
+
+/* ---------- brand + email ---------- */
+
+.footer__brand {
+  max-width: 360px;
+}
+
+.footer__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  border-radius: 8px;
+}
+
+.footer__logo img {
+  width: 44px;
+  height: auto;
+  transition: rotate 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.footer__logo:hover img {
+  rotate: 45deg;
+}
+
+.footer__tag {
+  max-width: 32ch;
+  margin: 18px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--footer-muted);
+}
+
+/* an underline field: the line draws across on focus */
 .footer__form {
+  position: relative;
   display: flex;
   align-items: center;
-  width: min(500px, 100%);
-  margin-top: clamp(28px, 5vh, 48px);
-  padding: 6px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.12);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3), 0 20px 40px rgb(0 0 0 / 0.15);
-  backdrop-filter: blur(16px) saturate(130%);
+  gap: 12px;
+  max-width: 340px;
+  height: 50px;
+  margin-top: 28px;
 }
 
-.footer__form input {
+.footer__form::before,
+.footer__form::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+}
+
+.footer__form::before {
+  background: var(--footer-line);
+}
+
+.footer__form::after {
+  background: var(--color-sky);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[dir='rtl'] .footer__form::after {
+  transform-origin: 100% 50%;
+}
+
+.footer__form:focus-within::after {
+  transform: scaleX(1);
+}
+
+.footer__form[data-state='error']::after {
+  background: var(--footer-error);
+  transform: scaleX(1);
+}
+
+.footer__form[data-state='error'] {
+  animation: footer-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes footer-shake {
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+.footer__form > svg {
+  flex: none;
+  color: var(--footer-muted);
+}
+
+.footer__input {
   flex: 1;
   min-width: 0;
-  height: 52px;
-  padding: 0 24px;
+  height: 100%;
+  padding: 0;
   border: 0;
+  outline: 0;
   font: inherit;
-  font-size: 1rem;
-  color: #fff;
-  background: none;
+  font-size: 0.95rem;
+  color: var(--footer-text);
+  background: transparent;
+}
+
+/* no box on focus: the underline drawing across is the focus cue */
+.footer .footer__input:focus-visible {
   outline: none;
 }
 
-.footer__form input::placeholder {
-  color: rgb(255 255 255 / 0.65);
+.footer__input::placeholder {
+  color: var(--footer-muted);
 }
 
-.footer__join {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 10px;
-  height: 52px;
-  padding: 0 26px;
-  border: 0;
-  border-radius: 999px;
-  font: inherit;
-  font-size: 0.98rem;
-  font-weight: 500;
-  color: #fff;
-  background: rgb(255 255 255 / 0.22);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
-  cursor: pointer;
-  transition: background 0.25s ease;
+.footer__input:disabled {
+  opacity: 1;
 }
 
-.footer__join:hover {
-  background: rgb(255 255 255 / 0.32);
-}
-
-.footer__join svg {
-  transition: rotate 0.35s ease;
-}
-
-.footer__join:hover svg {
-  rotate: 90deg;
-}
-
-/* ---------- bottom: brand + columns ---------- */
-
-.footer__bottom {
-  max-width: 1400px;
-  margin-inline: auto;
-  width: 100%;
-  padding: clamp(64px, 10vh, 110px) clamp(20px, 3vw, 56px) clamp(18px, 3vh, 28px);
-}
-
-.footer__main {
+.footer__send {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(200px, 0.8fr) minmax(0, 2.4fr);
-  gap: clamp(32px, 5vw, 80px);
-  padding-bottom: clamp(36px, 6vh, 64px);
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--footer-ground);
+  background: var(--footer-text);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3), background 0.3s ease;
 }
 
-.footer__brand {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 18px;
-  align-self: start;
-  font-size: clamp(1.3rem, 1.8vw, 1.7rem);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+.footer__send:hover {
+  transform: scale(1.1);
+  background: var(--color-sky);
 }
 
-.footer__brand img {
-  width: clamp(72px, 7vw, 100px);
-  height: auto;
+.footer__send > * {
+  grid-area: 1 / 1;
+  transition: transform 0.5s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.3s ease;
 }
+
+.footer__send .pill__a2 {
+  transform: translate(-150%, 150%);
+}
+
+.footer__send:hover .pill__a1 {
+  transform: translate(150%, -150%);
+}
+
+.footer__send:hover .pill__a2 {
+  transform: none;
+}
+
+/* right to left: the arrow points up and to the left (its fly-out follows) */
+html[dir='rtl'] .footer__send svg {
+  scale: -1 1;
+}
+
+.footer__spin,
+.footer__check {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.footer__spin {
+  animation: footer-spin 0.8s linear infinite;
+}
+
+@keyframes footer-spin {
+  to { rotate: 360deg; }
+}
+
+.footer__form:is([data-state='sending'], [data-state='done']) :is(.pill__a1, .pill__a2) {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.footer__form[data-state='sending'] .footer__spin,
+.footer__form[data-state='done'] .footer__check {
+  opacity: 1;
+  transform: none;
+}
+
+.footer__form[data-state='done'] .footer__send {
+  transform: none;
+  cursor: default;
+}
+
+.footer__check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.5s 0.15s ease;
+}
+
+.footer__form[data-state='done'] .footer__check path {
+  stroke-dashoffset: 0;
+}
+
+.footer__msg {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + 10px);
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--footer-muted);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.footer__msg[data-show='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+.footer__form[data-state='error'] .footer__msg {
+  color: var(--footer-error);
+}
+
+/* ---------- link columns ---------- */
 
 .footer__cols {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr) minmax(0, 1.2fr);
-  gap: clamp(24px, 4vw, 64px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 28px;
 }
 
-.footer__heading {
-  margin: 0 0 16px;
-  font-size: 1.05rem;
-  font-weight: 500;
+@media (min-width: 720px) {
+  .footer__cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.3fr) auto;
+  }
 }
 
-.footer__heading--gap {
-  margin-top: 28px;
+.footer__col h3 {
+  margin: 0 0 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e6d3bc;
 }
 
 .footer__col ul {
   display: grid;
-  gap: 8px;
+  gap: 11px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.footer__two {
-  grid-template-columns: repeat(2, minmax(0, max-content));
-  column-gap: clamp(28px, 3.4vw, 56px);
+.footer__col .leaf-link,
+.footer__legal .leaf-link {
+  --leaf: var(--color-sky);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--footer-muted);
+  overflow-wrap: anywhere;
 }
 
-.footer__col a,
-.footer__address {
-  font-size: 0.95rem;
+.footer__col address {
   font-style: normal;
-  line-height: 1.55;
-  color: rgb(255 255 255 / 0.75);
-  transition: color 0.25s ease;
 }
 
-.footer__col a:hover {
-  color: #fff;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.footer .leaf-link:hover,
+.footer .leaf-link:focus-visible {
+  color: var(--footer-text);
 }
 
-/* ---------- bar ---------- */
-
-.footer__bar {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 16px 24px;
-  padding-top: clamp(18px, 3vh, 26px);
-  border-top: 1px solid rgb(255 255 255 / 0.2);
-  font-size: 0.88rem;
-  color: rgb(255 255 255 / 0.7);
+.footer__socials {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 6px !important;
+  margin: -8px 0 0 !important;
+  margin-inline-start: -8px !important;
 }
 
-.footer__bar p {
-  margin: 0;
-}
-
-.footer__bar p a {
-  font-weight: 600;
-  color: #fff;
-}
-
-.footer__socials,
-.footer__legal {
-  display: flex;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.footer__socials a {
+.footer__icon {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  color: #fff;
-  background: rgb(255 255 255 / 0.08);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
-  transition: background 0.25s ease, color 0.25s ease;
+  color: var(--footer-muted);
+  transition:
+    color 0.3s ease,
+    background 0.3s ease,
+    transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4);
 }
 
-.footer__socials a:hover {
-  color: #131c2b;
-  background: #fff;
+.footer__icon:hover,
+.footer__icon:focus-visible {
+  color: var(--footer-text);
+  background: var(--footer-line);
+  transform: translateY(-3px);
+}
+
+/* ---------- bottom bar ---------- */
+
+.footer__spacer {
+  flex: 1 0 clamp(40px, 4.5vw, 72px);
+}
+
+.footer__bottom {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-top: 24px;
+  font-size: 0.85rem;
+  color: var(--footer-muted);
+}
+
+.footer__rule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--footer-line);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 1.8s cubic-bezier(0.65, 0, 0.25, 1) 1.5s;
+}
+
+html[dir='rtl'] .footer__rule {
+  transform-origin: 100% 50%;
+}
+
+.footer.is-in .footer__rule {
+  transform: none;
+}
+
+.footer__bottom p {
+  margin: 0;
+}
+
+.footer__credit {
+  --leaf: var(--color-sky);
+  font-weight: 600;
+  color: var(--footer-text);
 }
 
 .footer__legal {
-  justify-content: flex-end;
-  gap: 20px;
+  display: flex;
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.footer__legal a {
-  color: rgb(255 255 255 / 0.7);
-  transition: color 0.25s ease;
+.footer__legal .leaf-link {
+  font-size: 0.85rem;
 }
 
-.footer__legal a:hover {
-  color: #fff;
+/* ---------- small screens ---------- */
+
+@media (max-width: 720px) {
+  .footer {
+    min-height: 0;
+  }
+
+  .footer__hero {
+    padding-block: 80px;
+  }
+
+  /* the address + email need the full width */
+  .footer__col:nth-child(3) {
+    grid-column: 1 / -1;
+  }
 }
 
-/* ---------- responsive ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .footer__word-in,
+  .footer__word--accent .footer__word-in,
+  .footer__rise,
+  .footer__draw,
+  .footer__rule {
+    transition: none !important;
+  }
 
-@media (max-width: 1100px) {
-  .footer__main { grid-template-columns: 1fr; }
-  .footer__brand { flex-direction: row; align-items: center; }
-}
-
-@media (max-width: 760px) {
-  .footer__cols { grid-template-columns: 1fr 1fr; }
-  .footer__col--wide { grid-column: 1 / -1; grid-row: 2; }
-  .footer__bar { grid-template-columns: 1fr; justify-items: start; }
-  .footer__legal { justify-content: flex-start; }
-}
-
-@media (max-width: 520px) {
-  .footer__form { flex-direction: column; border-radius: 28px; gap: 6px; }
-  .footer__form input { width: 100%; text-align: center; }
-  .footer__join { width: 100%; justify-content: center; }
-  .footer__brand img { width: 56px; }
-  .footer__two { grid-template-columns: 1fr; }
+  .footer__form[data-state='error'] {
+    animation: none;
+  }
 }

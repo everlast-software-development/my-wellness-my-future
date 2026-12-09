@@ -33,6 +33,12 @@
     linear-gradient(0deg, rgb(19 28 43 / 0.5), transparent 40%);
 }
 
+html[dir='rtl'] .faq__tint {
+  background:
+    linear-gradient(270deg, rgb(19 28 43 / 0.92) 0%, rgb(34 49 74 / 0.78) 45%, rgb(34 49 74 / 0.55) 100%),
+    linear-gradient(0deg, rgb(19 28 43 / 0.5), transparent 40%);
+}
+
 .faq__inner {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
@@ -48,23 +54,6 @@
 .faq__intro {
   position: sticky;
   top: 110px;
-}
-
-.faq__eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 clamp(12px, 2vh, 20px);
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--color-sky);
-}
-
-.faq__eyebrow span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-sky);
 }
 
 .faq__title {
@@ -103,39 +92,7 @@
 
 /* same single-pill style as the other buttons on the site */
 .faq__contact-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  height: 52px;
-  padding: 0 5px 0 24px;
-  border-radius: 999px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--color-deep);
-  background: #fff;
-  transition: background 0.3s ease;
-}
-
-.faq__contact-icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  color: #fff;
-  background: var(--color-blue);
-}
-
-.faq__contact-icon svg {
-  transition: transform 0.35s var(--ease-out);
-}
-
-.faq__contact-button:hover {
-  background: var(--color-cloud);
-}
-
-.faq__contact-button:hover .faq__contact-icon svg {
-  transform: translateX(3px);
+  margin-top: 4px; /* the shared .pill (components/ui/actions.css) */
 }
 
 /* ---------- Accordion: frosted glass ---------- */
@@ -181,7 +138,7 @@
   border: 0;
   border-radius: 20px;
   font: inherit;
-  text-align: left;
+  text-align: start;
   color: inherit;
   background: none;
   cursor: pointer;
@@ -252,7 +209,8 @@
 .faq__a p {
   margin: 0;
   /* lines up with the question text, past the number */
-  padding: 0 clamp(18px, 2vw, 28px) clamp(20px, 2.2vw, 26px) calc(clamp(18px, 2vw, 28px) + 1.4rem + clamp(12px, 1.6vw, 20px));
+  padding-block: 0 clamp(20px, 2.2vw, 26px);
+  padding-inline: calc(clamp(18px, 2vw, 28px) + 1.4rem + clamp(12px, 1.6vw, 20px)) clamp(18px, 2vw, 28px);
   font-size: 0.98rem;
   line-height: 1.75;
   color: rgb(236 229 219 / 0.8);

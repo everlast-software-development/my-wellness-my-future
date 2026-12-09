@@ -16,24 +16,6 @@
 
 /* ---------- shared: label, serif headings, lead text ---------- */
 
-.voices__eyebrow,
-.plans__eyebrow,
-.faq__eyebrow {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--sand-deep);
-}
-
-.voices__eyebrow span,
-.plans__eyebrow span,
-.faq__eyebrow span {
-  width: 6px;
-  height: 6px;
-  background: var(--sand-deep);
-}
-
 .voices__title,
 .plans__title,
 .faq__title {
@@ -105,20 +87,6 @@
   border-top-color: rgb(31 44 64 / 0.1);
 }
 
-.plans__cta {
-  border-color: rgb(31 44 64 / 0.2);
-  color: var(--ink);
-}
-
-.plans__cta-icon {
-  color: var(--paper);
-  background: var(--ink);
-}
-
-.plans__cta:hover {
-  color: #fff;
-}
-
 .plans__check {
   color: var(--sand-deep);
   background: rgb(156 124 91 / 0.14);
@@ -144,15 +112,6 @@
   border-top-color: rgb(236 229 219 / 0.15);
 }
 
-.plans__card--featured .plans__cta {
-  color: #fff;
-}
-
-.plans__card--featured .plans__cta-icon {
-  color: var(--color-blue);
-  background: #fff;
-}
-
 /* ---------- FAQ ---------- */
 
 .faq__bg,
@@ -162,15 +121,6 @@
 
 .faq__contact {
   border-top-color: rgb(31 44 64 / 0.12);
-}
-
-.faq__contact-button {
-  color: var(--paper);
-  background: var(--ink);
-}
-
-.faq__contact-button:hover {
-  background: var(--color-ocean);
 }
 
 .faq__item {

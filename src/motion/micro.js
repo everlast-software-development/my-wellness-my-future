@@ -3,8 +3,6 @@ import { gsap } from './core.js'
 const MAGNETIC = [
   '[data-magnetic]',
   '.hero__cta',
-  '.faq__contact-button',
-  '.footer__join',
 ].join(',')
 
 /*

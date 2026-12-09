@@ -7,42 +7,20 @@
    ========================================================= */
 
 /* shared small caps label */
-.eyebrow {
-  margin: 0 0 clamp(16px, 2.6vh, 26px);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--sand-deep);
-}
-
-/* shared outline pill with an italic serif label */
+/* "Book a consultation": the shared .pill--ghost (components/ui/actions.css)
+   with an italic serif label */
 .consult {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 22px 11px 24px;
-  border: 1px solid rgb(31 44 64 / 0.3);
-  border-radius: 999px;
+  height: 48px;
+  padding-inline-start: 22px;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-style: italic;
-  color: var(--ink);
-  transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+  font-weight: 500;
 }
 
-.consult svg {
-  transition: transform 0.35s var(--ease-out);
-}
-
-.consult:hover {
-  border-color: var(--ink);
-  color: var(--paper);
-  background: var(--ink);
-}
-
-.consult:hover svg {
-  transform: translateX(3px);
+.consult .pill__dot {
+  width: 36px;
+  height: 36px;
 }
 
 /* every light chapter: paper + ink + serif display */
@@ -90,7 +68,7 @@
 .intro__photo {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   width: 72%;
   height: 100%;
   object-fit: cover;
@@ -112,23 +90,10 @@
   position: relative;
   z-index: 1;
   width: min(100%, 900px);
+  /* on very wide screens, start where "How we care" starts (its container
+     is 1880px wide and centred) */
+  margin-inline-start: max(0px, (100% - 1880px) / 2);
   padding: clamp(110px, 15vh, 160px) clamp(20px, 6.5vw, 96px) clamp(60px, 10vh, 110px);
-}
-
-.intro__eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  color: var(--ink-soft);
-  letter-spacing: 0.28em;
-}
-
-.intro__eyebrow::after {
-  content: '';
-  width: clamp(80px, 12vw, 200px);
-  height: 1px;
-  background: currentColor;
-  opacity: 0.5;
 }
 
 .intro__title {
@@ -173,32 +138,9 @@
   color: var(--ink);
 }
 
-.intro__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: clamp(22px, 3.6vh, 34px);
-  padding: 13px 26px;
-  border-radius: 999px;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.2rem;
-  font-weight: 500;
-  color: #f4efe8;
-  background: #55693f; /* deep leaf green — readable white text */
-  transition: background 0.3s ease;
-}
 
-.intro__cta svg {
-  transition: translate 0.35s var(--ease-out);
-}
 
-.intro__cta:hover {
-  background: var(--ink);
-}
 
-.intro__cta:hover svg {
-  translate: 3px 0;
-}
 
 /* Our goals: a row of four — line icon over a short label, hairlines between */
 .intro__goal-list {
@@ -223,7 +165,7 @@
 }
 
 .intro__goal + .intro__goal {
-  border-left: 1px solid rgb(31 44 64 / 0.18);
+  border-inline-start: 1px solid rgb(31 44 64 / 0.18);
 }
 
 .intro__goal-icon {
@@ -266,18 +208,18 @@
 }
 
 .promise__panel--lead {
-  left: 7vw;
+  inset-inline-start: 7vw;
   top: 18vh;
 }
 
 .promise__panel--mission {
-  right: 7vw;
+  inset-inline-end: 7vw;
   top: 12vh;
   animation-delay: -2.6s;
 }
 
 .promise__panel--vision {
-  right: 10vw;
+  inset-inline-end: 10vw;
   bottom: 9vh;
   animation-delay: -5.2s;
 }
@@ -309,21 +251,27 @@
   margin-top: clamp(18px, 3vh, 28px);
 }
 
-/* the line written across the photo once it fills the screen */
+/* the line written across the photo once it fills the screen; it brings
+   its own shade (a soft navy wash from the left, where the text sits), so
+   the overlay fades in together with the line */
 .promise__closing {
   position: absolute;
   inset: 0;
   z-index: 2;
   display: grid;
-  /* left half: the woman in the photo stands on the right */
+  /* left side: the woman in the photo stands on the right */
   align-items: center;
   justify-items: start;
-  padding: 0 52vw 0 8vw;
-  font-size: clamp(2.6rem, 5vw, 5.4rem);
-  line-height: 1.04;
-  text-align: left;
+  margin: 0;
+  padding: 0 44vw 0 clamp(20px, 6.5vw, 96px); /* same edge as the navbar */
+  font-size: clamp(3.4rem, 7vw, 8rem);
+  line-height: 0.98;
+  text-align: start;
   color: #fff;
-  text-shadow: 0 4px 40px rgb(19 28 43 / 0.45);
+  text-shadow: 0 4px 40px rgb(19 28 43 / 0.35);
+  background:
+    linear-gradient(90deg, rgb(19 28 43 / 0.62) 0%, rgb(19 28 43 / 0.38) 38%, rgb(19 28 43 / 0) 68%),
+    linear-gradient(0deg, rgb(19 28 43 / 0.3) 0%, rgb(19 28 43 / 0) 45%);
   opacity: 0;
   pointer-events: none;
 }
@@ -366,7 +314,7 @@
   }
 
   .intro__goal:nth-child(3) {
-    border-left: 0;
+    border-inline-start: 0;
   }
 
   .promise__stage {
