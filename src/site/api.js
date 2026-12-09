@@ -7,10 +7,19 @@
  * in .env.local at the project root.
  *
  * → { ok: true } or { ok: false, error } where error is one of
- *   invalid · too_many · not_configured · send_failed · network
+ *   invalid · captcha · too_many · not_configured · send_failed · network
  */
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || ''
+
+let config = null
+/** what the backend tells the page (the Turnstile site key), fetched once */
+export function getConfig() {
+  config ||= fetch(`${BASE}/api/config`)
+    .then((r) => (r.ok ? r.json() : {}))
+    .catch(() => ({}))
+  return config
+}
 
 export async function postForm(path, data) {
   try {

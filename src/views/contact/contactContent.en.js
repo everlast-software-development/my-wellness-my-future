@@ -90,6 +90,8 @@ export const FORM = {
   // when it couldn't be sent (by the API's error code)
   failed: {
     too_many: 'You’ve sent several messages in a short time. Please try again in a few minutes.',
+    captchaNeeded: 'Please complete the security check above the Send button.',
+    captcha: 'The security check didn’t go through. Please try it again.',
     invalid: 'Please check the highlighted fields.',
     default: 'Sorry, your message couldn’t be sent. Please try again, or email us directly.',
   },

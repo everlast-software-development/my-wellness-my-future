@@ -45,9 +45,10 @@ Import a page's CSS only from that page's own components: each route loads only 
 
 - `POST /api/contact` is the Contact page form. "Reply" in the email goes to the visitor.
 - `POST /api/join` is the footer's email field.
-- `GET /api/health` returns `{"ok":true,"mail":true}` when SMTP is set up.
+- `GET /api/config` gives the page the Turnstile site key.
+- `GET /api/health` returns `{"ok":true,"mail":true,"turnstile":true}` when everything is set up.
 
-It checks every field again, drops spam bots (a hidden field only bots fill in), caps request size, and allows 5 sends per visitor per 10 minutes.
+It checks every field again, drops spam bots (a hidden field only bots fill in), caps request size, and allows 5 sends per visitor per 10 minutes. The contact form also has Cloudflare Turnstile: the page shows the check, and the server confirms its token with Cloudflare before sending. Turnstile is on when both `CLOUDFLARE_TURNSTILE_SITE_KEY` and `CLOUDFLARE_TURNSTILE_SECRET_KEY` are set. Every address the site runs on (the domain, the Railway URL, `localhost`) must be in the widget's hostnames in Cloudflare.
 
 **Settings** are in `server/.env`. Copy `server/.env.example` to `server/.env` and fill in the SMTP account and `MAIL_TO`. `.env` is git-ignored and never committed.
 
@@ -64,4 +65,10 @@ Railway builds the `Dockerfile`. It builds the site, then runs two processes in 
 - **Caddy** serves `out/` with the rules in `Caddyfile`: caching, redirects from old WordPress URLs, and `/api/*` passed on to the backend.
 - **Node** runs `server/index.js` on port 3001, inside the container only.
 
-On Railway, set the same names as `server/.env` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_TO`, `MAIL_FROM`) under the service's **Variables**. Without them the site still works, but the forms answer with an error.
+On Railway, set the same names as `server/.env` under the service's **Variables**:
+
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`
+- `MAIL_TO`, `MAIL_FROM`
+- `CLOUDFLARE_TURNSTILE_SITE_KEY`, `CLOUDFLARE_TURNSTILE_SECRET_KEY`
+
+Without them the site still works, but the forms answer with an error. Changing them needs a restart, not a rebuild.

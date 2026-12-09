@@ -7,7 +7,8 @@ import Footer from '../../components/Footer/Footer.jsx'
 import Pill from '../../components/ui/Pill.jsx'
 import { useFaqContent } from '../../components/Faq/faqContent.js'
 import { useContent, useLang, useLocalePath } from '../../i18n/LangProvider.jsx'
-import { postForm } from '../../site/api.js'
+import { getConfig, postForm } from '../../site/api.js'
+import Turnstile from '../../site/Turnstile.jsx'
 import PageHead from '../shared/PageHead.jsx'
 import { Title } from '../shared/bits.jsx'
 import { useContactContent } from './contactContent.js'
@@ -70,6 +71,13 @@ function ContactForm() {
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState('') // why it couldn't be sent
   const [trap, setTrap] = useState('') // the hidden field only bots fill in
+  // Turnstile: the site key comes from the backend (none → no check)
+  const [siteKey, setSiteKey] = useState(null)
+  const [token, setToken] = useState('')
+  const human = useRef(null)
+  useEffect(() => {
+    getConfig().then((c) => setSiteKey(c.turnstileSiteKey || null))
+  }, [])
 
   const errors = Object.fromEntries(FORM.fields.map((f) => [f.name, check(FORM, f.name, values[f.name])]))
   const shown = (name) => (touched[name] || tried) && errors[name]
@@ -92,12 +100,15 @@ function ContactForm() {
       formRef.current?.elements[bad.name]?.focus()
       return
     }
+    if (siteKey && !token) return setFailed(FORM.failed.captchaNeeded)
     // the thank-you only once the email has really gone
     setSending(true)
     setFailed('')
-    const r = await postForm('/api/contact', { ...values, website: trap, lang })
+    const r = await postForm('/api/contact', { ...values, website: trap, lang, turnstileToken: token })
     setSending(false)
     if (r.ok) return setSent(true)
+    // a token works once: ask for a fresh one before the next try
+    human.current?.reset()
     if (r.error === 'invalid') setTried(true)
     setFailed(FORM.failed[r.error] || FORM.failed.default)
   }
@@ -188,6 +199,22 @@ function ContactForm() {
           )
         })}
       </div>
+
+      {siteKey && (
+        <div className="ct-form__human">
+          <Turnstile
+            ref={human}
+            siteKey={siteKey}
+            lang={lang}
+            onToken={(t) => {
+              setToken(t)
+              // "please complete the check" is answered once it's done (a
+              // failed check keeps its message until the next try)
+              if (t) setFailed((f) => (f === FORM.failed.captchaNeeded ? '' : f))
+            }}
+          />
+        </div>
+      )}
 
       <div className="ct-form__foot">
         <Pill as="button" type="submit" className="ct-form__send" disabled={sending}>
