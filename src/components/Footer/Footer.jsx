@@ -1,7 +1,10 @@
+'use client'
+
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import Pill, { PillArrow } from '../ui/Pill.jsx'
-import { pick } from '../../i18n/lang.js'
-import { CATEGORIES, CONTACT, EXPLORE, JOIN_URL, MORE_LINKS, SOCIALS } from './footerContent.js'
+import { useContent, useLang, useLocalePath } from '../../i18n/LangProvider.jsx'
+import { postForm } from '../../site/api.js'
+import { useFooterContent } from './footerContent.js'
 import { botany, startMeadow } from './meadow.js'
 import './Footer.css'
 
@@ -17,8 +20,8 @@ import './Footer.css'
  */
 
 // heading: "*…*" = the italic serif accent; "\n" = line break
-const T = pick(
-  {
+const COPY = {
+  en: {
     heading: 'Your wellness starts with a step\nand lasts a *lifetime*',
     sub: 'Science, care and inspiration for a healthier, happier and more balanced tomorrow.',
     tagline: 'Join a growing community taking charge of their physical, emotional and mental wellness.',
@@ -40,11 +43,11 @@ const T = pick(
     sent: 'Sent',
     incomplete: 'That address looks incomplete.',
     empty: 'Add your email to join.',
-    opening: 'Your email app is opening. Just press send.',
-    mailSubject: 'Join My Wellness – My Future',
-    mailBody: (email) => `Hello,\n\nI'd like to join My Wellness – My Future.\nMy email: ${email}\n`,
+    joined: 'Thank you, you’re on the list.',
+    tooMany: 'Too many tries. Please wait a few minutes.',
+    failed: 'Sorry, that didn’t go through. Please try again.',
   },
-  {
+  ar: {
     heading: 'صحتك تبدأ بخطوة\nوتدوم *مدى الحياة*',
     sub: 'العلم والرعاية والإلهام من أجل غدٍ أكثر صحة وسعادة وتوازنًا.',
     tagline: 'انضم إلى مجتمع متنامٍ يأخذ بزمام عافيته الجسدية والعاطفية والذهنية.',
@@ -66,11 +69,11 @@ const T = pick(
     sent: 'تم الإرسال',
     incomplete: 'يبدو أن هذا العنوان غير مكتمل.',
     empty: 'أضف بريدك الإلكتروني للانضمام.',
-    opening: 'يجري فتح تطبيق البريد لديك، ما عليك سوى الضغط على إرسال.',
-    mailSubject: 'الانضمام إلى «صحتي – مستقبلي»',
-    mailBody: (email) => `مرحبًا،\n\nأودّ الانضمام إلى «صحتي – مستقبلي».\nبريدي الإلكتروني: ${email}\n`,
+    joined: 'شكرًا لك، تمت إضافتك إلى القائمة.',
+    tooMany: 'محاولات كثيرة. يُرجى الانتظار بضع دقائق.',
+    failed: 'عذرًا، لم يكتمل الإرسال. يُرجى المحاولة مجددًا.',
   },
-)
+}
 
 const SOCIAL_ICONS = { Instagram: InstagramIcon, TikTok: TikTokIcon, Snapchat: SnapchatIcon }
 
@@ -90,8 +93,12 @@ const isEmail = (v) => /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i.test(v.trim
 const d = (ms) => ({ '--d': ms })
 
 // `base`: on other pages ("/"), in-page links like #faq point back home
+// (the home page in this page's language: "/ar/" on Arabic pages)
 function Footer({ base = '' }) {
-  const to = (href) => (href.startsWith('#') ? `${base}${href}` : href)
+  const T = useContent(COPY.en, COPY.ar)
+  const { JOIN_URL, EXPLORE, MORE_LINKS, CATEGORIES, CONTACT, SOCIALS } = useFooterContent()
+  const home = useLocalePath()(base)
+  const to = (href) => (href.startsWith('#') ? `${home}${href}` : href)
 
   const rootRef = useRef(null)
   const heroRef = useRef(null)
@@ -111,7 +118,7 @@ function Footer({ base = '' }) {
     [],
   )
 
-  const lines = useMemo(() => parseHeading(T.heading), [])
+  const lines = useMemo(() => parseHeading(T.heading), [T.heading])
   const flowers = useMemo(() => botany(3, 9), [])
   let wordIndex = 0
   const year = new Date().getFullYear()
@@ -165,7 +172,7 @@ function Footer({ base = '' }) {
           <div className="footer__grid">
             <div className="footer__brand">
               <a
-                href={base || '#home'}
+                href={home || '#home'}
                 className="footer__logo footer__rise"
                 style={d(1250)}
                 aria-label={T.toTop}
@@ -176,7 +183,7 @@ function Footer({ base = '' }) {
               <p className="footer__tag footer__rise" style={d(1380)}>
                 {T.tagline}
               </p>
-              <JoinForm />
+              <JoinForm T={T} />
             </div>
 
             <nav className="footer__cols" aria-label={T.nav}>
@@ -279,36 +286,36 @@ function Footer({ base = '' }) {
 }
 
 /*
- * Email field. There's no signup backend yet, so a valid address opens the
- * visitor's email app with a short request to info@, their address filled
- * in. States: idle → sending → done, or error (shakes, says why).
+ * Email field: a valid address is sent to the team through the mini backend
+ * (server/index.js). States: idle → sending → done, or error (shakes, says
+ * why: a bad address, or it couldn't be sent).
  */
-function JoinForm() {
+function JoinForm({ T }) {
+  const lang = useLang()
   const [email, setEmail] = useState('')
+  const [trap, setTrap] = useState('') // the hidden field only bots fill in
   const [state, setState] = useState('idle')
   const [message, setMessage] = useState('')
 
-  const submit = (e) => {
+  // shake and say why (re-triggers the shake on a repeat mistake)
+  const fail = (msg) => {
+    setState('idle')
+    requestAnimationFrame(() => {
+      setState('error')
+      setMessage(msg)
+    })
+  }
+
+  const submit = async (e) => {
     e.preventDefault()
     if (state === 'sending' || state === 'done') return
-    if (!isEmail(email)) {
-      setState('idle')
-      // re-trigger the shake on a repeat mistake
-      requestAnimationFrame(() => {
-        setState('error')
-        setMessage(email.trim() ? T.incomplete : T.empty)
-      })
-      return
-    }
+    if (!isEmail(email)) return fail(email.trim() ? T.incomplete : T.empty)
     setState('sending')
     setMessage('')
-    setTimeout(() => {
-      window.location.href =
-        `mailto:${CONTACT.email}?subject=${encodeURIComponent(T.mailSubject)}` +
-        `&body=${encodeURIComponent(T.mailBody(email.trim()))}`
-      setState('done')
-      setMessage(T.opening)
-    }, 700)
+    const r = await postForm('/api/join', { email: email.trim(), website: trap, lang })
+    if (!r.ok) return fail(r.error === 'too_many' ? T.tooMany : r.error === 'invalid' ? T.incomplete : T.failed)
+    setState('done')
+    setMessage(T.joined)
   }
 
   return (
@@ -316,6 +323,8 @@ function JoinForm() {
       <label className="sr-only" htmlFor="footer-email">
         {T.email}
       </label>
+      {/* not for people: hidden from view and from screen readers; bots fill it in */}
+      <input className="sr-only" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trap} onChange={(e) => setTrap(e.target.value)} />
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
         <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
         <path d="M4.5 7.5l7.5 5.5 7.5-5.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />

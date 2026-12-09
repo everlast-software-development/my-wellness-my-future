@@ -12,7 +12,7 @@
 .consult {
   height: 48px;
   padding-inline-start: 22px;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
   font-size: 1.2rem;
   font-style: italic;
   font-weight: 500;
@@ -34,7 +34,7 @@
 .promise__title,
 .promise__closing {
   margin: 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
   font-weight: 300;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -75,6 +75,11 @@
   object-position: 70% 40%;
 }
 
+/* Arabic: the photo sits on the left, so mirror it to face the text */
+html[dir='rtl'] .intro__photo {
+  transform: scaleX(-1);
+}
+
 .intro__bg::after {
   content: '';
   position: absolute;
@@ -98,7 +103,7 @@
 
 .intro__title {
   margin: 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
   font-size: clamp(3rem, 6vw, 6.4rem);
   font-weight: 500;
   line-height: 0.98;
@@ -131,7 +136,7 @@
 .intro__text {
   max-width: 28em;
   margin: clamp(22px, 3.6vh, 34px) 0 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
   font-size: clamp(1.2rem, 1.45vw, 1.45rem);
   font-weight: 500;
   line-height: 1.45;
@@ -201,10 +206,11 @@
   padding: clamp(22px, 3vh, 34px) clamp(22px, 2.4vw, 36px);
   border: 1px solid rgb(255 255 255 / 0.65);
   border-radius: 18px;
-  background: rgb(250 247 241 / 0.62);
+  /* nearly solid, no backdrop blur: the cards move over the growing photo,
+     and a blur behind them would be redone every frame (they sit on the
+     cream page, so it looks the same) */
+  background: rgb(250 247 241 / 0.92);
   box-shadow: 0 24px 60px rgb(31 44 64 / 0.12);
-  backdrop-filter: blur(16px) saturate(120%);
-  -webkit-backdrop-filter: blur(16px) saturate(120%);
 }
 
 .promise__panel--lead {

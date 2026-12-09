@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * The site's action button: a pill with a round arrow badge.
  * On hover a circle of colour grows out from the pointer, the arrow flies

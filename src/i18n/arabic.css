@@ -1,15 +1,16 @@
 /* =========================================================
    Arabic. The site's fonts (Cormorant Garamond, Manrope) have no Arabic
-   letters, so Arabic faces are registered under the SAME family names,
-   for the Arabic range only: every heading and paragraph picks up the
-   matching Arabic face with no other change, and English pages never
-   download them.
+   letters, so every font stack names an Arabic face right after them,
+   limited to the Arabic range: Arabic letters fall through to it, and
+   English pages never download it. (Not under the same family names:
+   the browser then picks the Arabic face for Latin text too, and the
+   English pages fall back to Georgia and Segoe UI.)
      Cormorant Garamond (serif titles)  →  Noto Naskh Arabic
      Manrope (text, labels)             →  IBM Plex Sans Arabic
    ========================================================= */
 
 @font-face {
-  font-family: 'Cormorant Garamond';
+  font-family: 'Noto Naskh Arabic';
   font-style: normal;
   font-display: swap;
   font-weight: 300 400;
@@ -18,7 +19,7 @@
 }
 
 @font-face {
-  font-family: 'Cormorant Garamond';
+  font-family: 'Noto Naskh Arabic';
   font-style: normal;
   font-display: swap;
   font-weight: 500;
@@ -27,7 +28,7 @@
 }
 
 @font-face {
-  font-family: 'Cormorant Garamond';
+  font-family: 'Noto Naskh Arabic';
   font-style: normal;
   font-display: swap;
   font-weight: 600 700;
@@ -36,7 +37,7 @@
 }
 
 @font-face {
-  font-family: 'Manrope Variable';
+  font-family: 'IBM Plex Sans Arabic';
   font-style: normal;
   font-display: swap;
   font-weight: 200 400;
@@ -45,7 +46,7 @@
 }
 
 @font-face {
-  font-family: 'Manrope Variable';
+  font-family: 'IBM Plex Sans Arabic';
   font-style: normal;
   font-display: swap;
   font-weight: 500;
@@ -54,7 +55,7 @@
 }
 
 @font-face {
-  font-family: 'Manrope Variable';
+  font-family: 'IBM Plex Sans Arabic';
   font-style: normal;
   font-display: swap;
   font-weight: 600 800;

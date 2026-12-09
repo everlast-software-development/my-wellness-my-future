@@ -28,7 +28,7 @@
 
 .services__title {
   margin: 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
   font-size: clamp(2.8rem, 5.6vw, 5.6rem);
   font-weight: 300;
   line-height: 1;
@@ -194,7 +194,7 @@
 
 .services__card-title {
   margin: 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
   font-size: clamp(1.45rem, 1.8vw, 1.8rem);
   font-weight: 500;
   line-height: 1.1;

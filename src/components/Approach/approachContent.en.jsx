@@ -11,7 +11,7 @@ export const INTRO = {
   title: ['A Healthier', '*Life* Begins', '*With You.*'],
   text:
     'It’s more than a health initiative. It’s a growing community committed to empowering Emirati employees to take charge of their physical, emotional, and mental wellbeing.',
-  image: '/about-idea.png', // woman by the water at golden hour
+  image: '/about-idea.webp', // woman by the water at golden hour
   goalsTitle: 'Our Goals',
   // each goal with its line icon (lucide)
   goals: [
@@ -36,7 +36,7 @@ export const VISION = {
 export const PROMISE = {
   eyebrow: 'Our promise',
   title: 'We take the time to understand what matters to you — and grow with you.',
-  image: '/Golden%20Hour%20City%20Portrait.png', // woman in the city at golden hour
+  image: '/Golden%20Hour%20City%20Portrait.webp', // woman in the city at golden hour
   closing: 'Your wellness starts with a step and *lasts a lifetime.*',
 }
 

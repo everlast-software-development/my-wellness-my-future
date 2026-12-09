@@ -1,0 +1,11 @@
+// the ten dimension pages' content, by id (site/paths.js → DIMENSION_SLUGS)
+export { default as physical } from './physical.js'
+export { default as emotional } from './emotional.js'
+export { default as mental } from './mental.js'
+export { default as social } from './social.js'
+export { default as quantum } from './quantum.js'
+export { default as financial } from './financial.js'
+export { default as intellectual } from './intellectual.js'
+export { default as cultural } from './cultural.js'
+export { default as occupational } from './occupational.js'
+export { default as environmental } from './environmental.js'

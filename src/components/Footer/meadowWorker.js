@@ -3,7 +3,7 @@
  * of ridges; each comes back as RGBA pixels, transferred, not copied), so
  * the page keeps scrolling smoothly while they're painted.
  */
-import { MEADOW_MX, crestAt, layerSpec, noiseTable, paintLayer } from './meadow.js'
+import { MEADOW_MX, crestAt, layerSpec, noiseTable, paintLayer } from './meadowPaint.js'
 
 const hex = (c) => {
   const v = parseInt(c.slice(1), 16)

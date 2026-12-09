@@ -113,7 +113,7 @@ html[dir='rtl'] .hero__rule {
 
 .hero__title {
   margin: 0 0 clamp(22px, 4vh, 36px);
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Cormorant Garamond", 'Noto Naskh Arabic', Georgia, serif;
   font-size: clamp(3.4rem, 7.6vw, 7.4rem);
   font-weight: 300;
   line-height: 0.98;
@@ -125,15 +125,19 @@ html[dir='rtl'] .hero__rule {
 .hero__mask {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
 }
 
 .hero__line {
   display: block;
 }
 
+/* background-clip: text only paints inside the box, and the tight
+   line-height leaves the y's tail below it: extend the box, not the line */
 .hero__line--accent {
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
   background: linear-gradient(90deg, #d9d6bf, #b8c19f 55%, #a9bd92);
   -webkit-background-clip: text;
   background-clip: text;

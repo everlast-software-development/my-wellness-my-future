@@ -1,21 +1,23 @@
+'use client'
+
 import { Quote } from 'lucide-react'
-import { pick } from '../../i18n/lang.js'
-import { TESTIMONIALS } from './testimonialsContent.js'
+import { useContent } from '../../i18n/LangProvider.jsx'
+import { useTestimonialsContent } from './testimonialsContent.js'
 import VideoCard from './VideoCard.jsx'
 import './Testimonials.css'
 
-const T = pick(
-  {
+const COPY = {
+  en: {
     eyebrow: 'Testimonials & Success Stories',
     title: ['Voices of ', 'Transformation'],
     lead: 'Hear real stories from people who found clarity, strength, and healing.',
   },
-  {
+  ar: {
     eyebrow: 'آراء أعضائنا وقصص النجاح',
     title: ['أصوات ', 'التحوّل'],
     lead: 'استمع إلى قصص حقيقية لأشخاص وجدوا الوضوح والقوة والتعافي.',
   },
-)
+}
 
 /*
  * "Voices of Transformation" — centered heading and a row of tall cards.
@@ -24,7 +26,9 @@ const T = pick(
  * inside the card).
  */
 function Testimonials() {
-    return (
+  const T = useContent(COPY.en, COPY.ar)
+  const { TESTIMONIALS } = useTestimonialsContent()
+  return (
     <section className="voices" id="testimonials" aria-labelledby="voices-title">
       <div className="voices__inner">
         <header className="voices__head">

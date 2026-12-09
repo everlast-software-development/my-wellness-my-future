@@ -1,8 +1,8 @@
 /*
  * Page transitions between the site's pages (home ↔ about).
  *
- * The curtain markup + styles are inlined into every page by
- * vite.config.js (src/transition/curtain.css, curtain-boot.js), so a new
+ * The curtain markup + styles are written into every page by the root
+ * layout (src/site/RootLayout.jsx: curtain.css, curtain-boot.js), so a new
  * page paints already covered. This module:
  *   initCurtain()  follows clicks on links to another page of the site:
  *                  the curtain rises, then the browser navigates
@@ -12,7 +12,8 @@
 
 const CURTAIN_KEY = 'mwmf:curtain'
 const INTRO_KEY = 'mwmf:intro'
-const html = document.documentElement
+// read when called: the module is also loaded while pages are pre-rendered
+const root = () => document.documentElement
 
 const store = {
   get: (k) => {
@@ -31,7 +32,7 @@ const store = {
   },
 }
 
-export const introSeen = () => html.classList.contains('no-intro')
+export const introSeen = () => root().classList.contains('no-intro')
 export const markIntroSeen = () => store.set(INTRO_KEY, '1')
 
 /** a link that leaves this page for another page of this site */
@@ -62,8 +63,8 @@ export function initCurtain() {
       store.set(CURTAIN_KEY, '1')
       location.href = url.href
     }
-    html.classList.remove('curtain-in', 'curtain-out')
-    html.classList.add('curtain-leave')
+    root().classList.remove('curtain-in', 'curtain-out')
+    root().classList.add('curtain-leave')
     // navigate once the panel covers the screen (fallback if no event)
     const timer = setTimeout(go, 750)
     curtain.addEventListener(
@@ -81,7 +82,7 @@ export function initCurtain() {
   const onShow = (e) => {
     if (!e.persisted) return
     leaving = false
-    html.classList.remove('curtain-leave', 'curtain-in', 'curtain-out')
+    root().classList.remove('curtain-leave', 'curtain-in', 'curtain-out')
     store.set(CURTAIN_KEY, null)
   }
 
@@ -96,7 +97,7 @@ export function initCurtain() {
 /** the page is ready: lift the curtain (no-op if we didn't arrive under it) */
 export function liftCurtain() {
   store.set(CURTAIN_KEY, null)
-  if (!html.classList.contains('curtain-in')) return
+  if (!root().classList.contains('curtain-in')) return
   const curtain = document.getElementById('curtain')
   // wait for the fonts (briefly), so no text swaps font as it's revealed,
   // then two frames, so the page under it has painted
@@ -107,8 +108,8 @@ export function liftCurtain() {
 function reveal(curtain) {
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
-      html.classList.add('curtain-out')
-      const done = () => html.classList.remove('curtain-in', 'curtain-out')
+      root().classList.add('curtain-out')
+      const done = () => root().classList.remove('curtain-in', 'curtain-out')
       const timer = setTimeout(done, 1000)
       curtain?.addEventListener(
         'transitionend',

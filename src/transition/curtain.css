@@ -1,6 +1,6 @@
 /*
- * Page transition curtain (inlined into every page's <head> by
- * vite.config.js, so it paints before any JavaScript).
+ * Page transition curtain (written into every page's <head> by
+ * src/site/RootLayout.jsx, so it paints before any JavaScript).
  * A navy panel with the logo: it rises over the page when you follow a
  * link to another page, and lifts off the new page once it's ready.
  * Only `transform` / `opacity` animate (compositor-only, no layout).

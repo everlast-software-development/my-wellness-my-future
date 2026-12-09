@@ -1,0 +1,532 @@
+/* =========================================================
+   A wellness dimension's page (DimensionPage.jsx). The page head and
+   the container (--about-inline) come from ../shared/page.css. Cream
+   sections in navy ink with sand + leaf green; "Solutions" is a navy
+   panel like the Categories page's "Book a session".
+   ========================================================= */
+
+.dimension-page {
+  --dp-serif: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
+  --dp-green: #6f8c5c;
+  --dp-sand: #9c7c5b;
+  --dp-line: rgb(31 44 64 / 0.12);
+}
+
+.dimension-page :is(.dx, .dch, .dou, .dbe) {
+  color: var(--ink);
+  background: rgb(var(--night));
+}
+
+.dimension-page :is(.dx__title, .dim-title) em {
+  font-style: italic;
+  color: var(--dp-sand);
+}
+
+/* a centred section head: eyebrow, title, one line */
+.dim-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 46rem;
+  margin: 0 auto clamp(40px, 6.5vh, 72px);
+  text-align: center;
+}
+
+.dim-title {
+  margin: 0;
+  font-family: var(--dp-serif);
+  font-size: clamp(2.4rem, 3.8vw, 4.2rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.dim-text {
+  max-width: 36em;
+  margin: clamp(16px, 2.6vh, 24px) 0 0;
+  font-size: clamp(1rem, 1.1vw, 1.1rem);
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+/* ---------- definition: copy + "on this page" | photo ---------- */
+
+.dx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(36px, 5.5vw, 104px);
+  padding: clamp(80px, 13vh, 160px) var(--about-inline) clamp(70px, 11vh, 130px);
+}
+
+.dx__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.dx__title {
+  margin: 0;
+  font-family: var(--dp-serif);
+  font-size: clamp(2.6rem, 4.2vw, 4.6rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* the definition itself, set as a pull-quote on a sand rule */
+.dx__lead {
+  margin: clamp(24px, 3.6vh, 34px) 0 0;
+  padding-inline-start: clamp(18px, 1.6vw, 26px);
+  border-inline-start: 2px solid var(--dp-sand);
+  font-family: var(--dp-serif);
+  font-size: clamp(1.35rem, 1.7vw, 1.75rem);
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.dx__text {
+  max-width: 36em;
+  margin: clamp(18px, 2.8vh, 26px) 0 0;
+  font-size: clamp(1rem, 1.05vw, 1.06rem);
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.dx__toc {
+  margin-top: clamp(30px, 5vh, 48px);
+  padding-top: 22px;
+  border-top: 1px solid var(--dp-line);
+}
+
+.dx__toc-label {
+  margin: 0 0 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dp-sand);
+}
+
+.dx__toc ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dx__toc li {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.dx__toc li > span {
+  font-family: var(--dp-serif);
+  font-size: 1.15rem;
+  font-style: italic;
+  font-variant-numeric: lining-nums;
+  color: var(--dp-green);
+}
+
+.dx__toc a {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.dx__photo {
+  position: relative;
+  min-height: 420px;
+  border-radius: clamp(22px, 2.2vw, 32px);
+  overflow: hidden;
+  box-shadow: 0 40px 80px -48px rgb(19 28 43 / 0.5);
+}
+
+.dx__photo img {
+  /* a touch taller than the frame: crops the table edge at the photo's foot */
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 108%;
+  object-fit: cover;
+  object-position: 40% 0;
+}
+
+/* ---------- challenges: six photo cards, problem → our answer ---------- */
+
+.dch {
+  padding: clamp(40px, 6vh, 70px) var(--about-inline) clamp(90px, 14vh, 160px);
+  scroll-margin-top: 40px;
+}
+
+.dch__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 1.6vw, 26px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dch__card {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border: 1px solid rgb(255 255 255 / 0.75);
+  border-radius: 26px;
+  background: rgb(255 255 255 / 0.55);
+  transition:
+    translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s ease;
+}
+
+.dch__photo {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.dch__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dch__num {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 12px;
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-family: var(--dp-serif);
+  font-size: 1.25rem;
+  font-style: italic;
+  font-variant-numeric: lining-nums;
+  color: var(--ink);
+  background: rgb(247 243 236 / 0.88);
+  backdrop-filter: blur(6px);
+}
+
+.dch__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(18px, 1.8vw, 24px) clamp(12px, 1.2vw, 16px) clamp(10px, 1vw, 14px);
+}
+
+.dch__title {
+  margin: 0;
+  font-family: var(--dp-serif);
+  font-size: clamp(1.6rem, 1.9vw, 2rem);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.dch__problem {
+  margin: 10px 0 20px;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+/* our answer: pinned to the card's foot so the rows line up */
+.dch__answer {
+  margin: auto 0 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--ink);
+  background: rgb(111 140 92 / 0.12);
+}
+
+.dch__answer span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #4e6a40;
+}
+
+@media (hover: hover) {
+  .dch__card:hover {
+    translate: 0 -6px;
+    box-shadow: 0 28px 50px -30px rgb(19 28 43 / 0.4);
+  }
+
+  .dch__card:hover .dch__photo img {
+    transform: scale(1.04);
+  }
+}
+
+/* ---------- solutions: a navy panel of six photo rows ---------- */
+
+.dso {
+  position: relative;
+  margin: 0 var(--about-inline);
+  padding: clamp(48px, 5.5vw, 96px) clamp(24px, 4vw, 72px);
+  border-radius: clamp(24px, 2.4vw, 36px);
+  overflow: hidden;
+  scroll-margin-top: 100px;
+  color: #f4efe8;
+  background:
+    radial-gradient(50% 60% at 50% 0%, rgb(111 140 92 / 0.28), transparent 70%),
+    radial-gradient(40% 50% at 100% 100%, rgb(207 180 151 / 0.1), transparent 70%),
+    #131c2b;
+  box-shadow: 0 40px 90px -40px rgb(19 28 43 / 0.45);
+}
+
+.dso .dim-title em {
+  font-style: italic;
+  color: #e3c9a8;
+}
+
+.dso .dim-text {
+  color: rgb(236 229 219 / 0.75);
+}
+
+.dso__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 1.4vw, 22px);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.dso__item {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(16px, 1.6vw, 26px);
+  align-items: center;
+  padding: 10px;
+  border: 1px solid rgb(236 229 219 / 0.13);
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015));
+  transition: border-color 0.45s ease, background 0.45s ease;
+}
+
+.dso__photo {
+  height: 100%;
+  min-height: 180px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.dso__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dso__body {
+  padding-block: clamp(10px, 1vw, 14px);
+  padding-inline: 0 clamp(8px, 1vw, 14px);
+}
+
+.dso__num {
+  font-family: var(--dp-serif);
+  font-size: 1.3rem;
+  font-style: italic;
+  font-variant-numeric: lining-nums;
+  color: #e3c9a8;
+}
+
+.dso__title {
+  margin: 6px 0 0;
+  font-family: var(--dp-serif);
+  font-size: clamp(1.45rem, 1.7vw, 1.8rem);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.dso__text {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: rgb(236 229 219 / 0.72);
+}
+
+@media (hover: hover) {
+  .dso__item:hover {
+    border-color: rgb(227 201 168 / 0.35);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03));
+  }
+
+  .dso__item:hover .dso__photo img {
+    transform: scale(1.05);
+  }
+}
+
+/* ---------- outcomes: copy | a numbered list ---------- */
+
+.dou {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: clamp(36px, 5.5vw, 104px);
+  padding: clamp(90px, 14vh, 170px) var(--about-inline) clamp(60px, 9vh, 110px);
+  scroll-margin-top: 20px;
+}
+
+.dou__copy {
+  position: sticky;
+  top: 120px;
+}
+
+.dou__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--dp-line);
+}
+
+.dou__list li {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(18px, 2.6vh, 26px) 4px;
+  border-bottom: 1px solid var(--dp-line);
+}
+
+.dou__num {
+  font-family: var(--dp-serif);
+  font-size: 1.5rem;
+  font-style: italic;
+  font-variant-numeric: lining-nums;
+  color: var(--dp-sand);
+}
+
+.dou__item {
+  font-family: var(--dp-serif);
+  font-size: clamp(1.35rem, 1.75vw, 1.8rem);
+  line-height: 1.2;
+}
+
+.dou__check {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #f4efe8;
+  background: var(--dp-green);
+}
+
+/* ---------- belief: a closing pull-quote ---------- */
+
+.dbe {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(60px, 9vh, 110px) var(--about-inline) clamp(100px, 15vh, 180px);
+  text-align: center;
+}
+
+.dbe__quote {
+  max-width: 20em;
+  margin: 0;
+  font-family: var(--dp-serif);
+  font-size: clamp(2.1rem, 3.4vw, 3.6rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.dbe__text {
+  max-width: 40em;
+  margin: clamp(22px, 3.4vh, 32px) 0 0;
+  font-size: clamp(1rem, 1.1vw, 1.1rem);
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.dbe__closing {
+  margin: clamp(30px, 5vh, 48px) 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dp-green);
+}
+
+.dbe__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 18px 30px;
+  margin-top: 22px;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 1100px) {
+  .dch__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dso__list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 899px) {
+  .dx,
+  .dou {
+    grid-template-columns: 1fr;
+  }
+
+  .dx__photo {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .dou__copy {
+    position: static;
+  }
+}
+
+@media (max-width: 599px) {
+  .dch__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dso {
+    padding: 40px 16px;
+  }
+
+  .dso__item {
+    grid-template-columns: 1fr;
+  }
+
+  .dso__photo {
+    aspect-ratio: 16 / 10;
+    min-height: 0;
+  }
+
+  .dso__body {
+    padding: 4px 8px 12px;
+  }
+
+  .dou__list li {
+    grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+}

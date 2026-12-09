@@ -1,9 +1,10 @@
 /*
  * Membership plans — the English (membershipContent.en.js) or the Arabic
- * (membershipContent.ar.js), for the page's language (i18n/lang.js).
+ * (membershipContent.ar.js), for the page's language.
  */
-import { pick } from '../../i18n/lang.js'
+import { useContent } from '../../i18n/LangProvider.jsx'
 import * as en from './membershipContent.en.js'
 import * as ar from './membershipContent.ar.js'
 
-export const { PLANS } = pick(en, ar)
+/** const { PLANS } = useMembershipContent() */
+export const useMembershipContent = () => useContent(en, ar)

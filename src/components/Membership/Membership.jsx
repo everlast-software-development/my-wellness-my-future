@@ -1,12 +1,14 @@
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
 import { Check, ShieldCheck } from 'lucide-react'
 import Pill from '../ui/Pill.jsx'
-import { pick } from '../../i18n/lang.js'
-import { PLANS } from './membershipContent.js'
+import { useContent } from '../../i18n/LangProvider.jsx'
+import { useMembershipContent } from './membershipContent.js'
 import './Membership.css'
 
-const T = pick(
-  {
+const COPY = {
+  en: {
     eyebrow: 'Go deeper',
     title: ['Prioritize your healing with ', 'flexible therapy plans'],
     lead: 'Our membership options are built to support your well-being at every stage.',
@@ -20,7 +22,7 @@ const T = pick(
     secure: 'Secure payments guaranteed',
     benefits: 'Benefits',
   },
-  {
+  ar: {
     eyebrow: 'تعمّق أكثر',
     title: ['اجعل تعافيك أولوية مع ', 'خطط علاجية مرنة'],
     lead: 'صُمّمت خيارات العضوية لدينا لتدعم رفاهك في كل مرحلة.',
@@ -34,13 +36,15 @@ const T = pick(
     secure: 'مدفوعات آمنة ومضمونة',
     benefits: 'المزايا',
   },
-)
+}
 
 /*
  * Membership / subscription plans — dark section with three plan cards
  * (Premium highlighted) and a monthly / yearly billing switch.
  */
 function Membership() {
+  const T = useContent(COPY.en, COPY.ar)
+  const { PLANS } = useMembershipContent()
   const [billing, setBilling] = useState('monthly')
 
 

@@ -1,5 +1,8 @@
-# Static file server for the built site (see Dockerfile).
-# Small, fast and cheap to run: no Node process at runtime.
+# Serves the built site (see Dockerfile) and passes /api/* on to the mini
+# backend (server/index.js, a small Node process in the same container,
+# which sends the forms by email).
+# The site is pre-rendered by Next.js into plain files (out/): every page
+# is a folder with an index.html (/about-us/ → /about-us/index.html).
 {
 	admin off
 	auto_https off
@@ -13,16 +16,28 @@
 	# compress text responses (JS, CSS, HTML, SVG, JSON)
 	encode zstd gzip
 
+	# old WordPress addresses with no page of their own here: send them to
+	# the closest one, so old links and search results keep working
+	redir /faqs/ /#faq 301
+	redir /membership/ /#membership 301
+	redir /reviews/ /#testimonials 301
+	redir /join-us/ /#membership 301
+	redir /health-club/ /programs-services/ 301
+	redir /app-features/ / 301
+	redir /career/ /about-us/ 301
+	redir /sample-page/ / 301
+	redir /category/* /blog/ 301
+
 	# hashed build files never change -> cache for a year
-	@hashed path /assets/*
+	@hashed path /_next/static/*
 	header @hashed Cache-Control "public, max-age=31536000, immutable"
 
 	# media in /public keeps its name -> cache for 30 days
-	@media path /hero/* /about/* /brand/* /favicon.svg
+	@media path /hero/* /about/* /brand/* /blog/* /contact/* /events/* /programs/* /physical/* /emotional/* /mental/* /social/* /quantum/* /financial/* /intellectual/* /cultural/* /occupational/* /environmental/* /favicon.svg
 	header @media Cache-Control "public, max-age=2592000"
 
-	# the page itself must always be fresh so new deploys show up
-	@html path / /index.html
+	# the pages themselves must always be fresh so new deploys show up
+	@html path / /*/ *.html
 	header @html Cache-Control "no-cache"
 
 	header {
@@ -31,7 +46,19 @@
 		-Server
 	}
 
-	# single-page app: unknown paths fall back to index.html
-	try_files {path} /index.html
-	file_server
+	# the forms → the mini backend (on its own port inside the container)
+	handle /api/* {
+		reverse_proxy 127.0.0.1:{$API_PORT:3001}
+	}
+
+	# everything else is a file: a page's folder → its index.html;
+	# anything that doesn't exist → 404 page
+	handle {
+		try_files {path} {path}/index.html
+		file_server
+	}
+	handle_errors 404 {
+		rewrite * /404.html
+		file_server
+	}
 }

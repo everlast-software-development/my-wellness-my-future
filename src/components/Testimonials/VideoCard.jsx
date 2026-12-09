@@ -1,9 +1,11 @@
+'use client'
+
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDown, Pause, Play, Quote, X } from 'lucide-react'
-import { pick } from '../../i18n/lang.js'
+import { useContent } from '../../i18n/LangProvider.jsx'
 
-const T = pick(
-  {
+const COPY = {
+  en: {
     play: (t) => `Play video review: ${t.title}, ${t.name}`,
     video: (t) => `Video review: ${t.title}, ${t.name}`,
     resume: 'Resume video',
@@ -12,7 +14,7 @@ const T = pick(
     more: 'Read more',
     less: 'Read less',
   },
-  {
+  ar: {
     play: (t) => `شغّل الشهادة المصوّرة: ${t.title}، ${t.name}`,
     video: (t) => `شهادة مصوّرة: ${t.title}، ${t.name}`,
     resume: 'استئناف الفيديو',
@@ -21,7 +23,7 @@ const T = pick(
     more: 'اقرأ المزيد',
     less: 'عرض أقل',
   },
-)
+}
 
 const COLLAPSED_LINES = 3
 const PLAY_EVENT = 'voices:play' // only one video plays at a time
@@ -38,6 +40,7 @@ const PLAY_EVENT = 'voices:play' // only one video plays at a time
  *  only loads when someone presses play.
  */
 export default function VideoCard({ t }) {
+  const T = useContent(COPY.en, COPY.ar)
   const cardRef = useRef(null)
   const frameRef = useRef(null)
   const playBtnRef = useRef(null)
@@ -167,7 +170,8 @@ export default function VideoCard({ t }) {
     return () => document.removeEventListener('keydown', onKey)
   })
 
-  const src =
+  // built only once playing (after a click, in the browser: it reads the page's origin)
+  const embedSrc = () =>
     `https://www.youtube-nocookie.com/embed/${t.youtubeId}` +
     `?autoplay=1&controls=0&cc_load_policy=0&disablekb=1&rel=0&playsinline=1&iv_load_policy=3` +
     `&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`
@@ -221,7 +225,7 @@ export default function VideoCard({ t }) {
         <div className="voices__stage">
           <iframe
             ref={frameRef}
-            src={src}
+            src={embedSrc()}
             title={T.video(t)}
             allow="autoplay; encrypted-media; picture-in-picture"
             onLoad={handleFrameLoad}
@@ -263,6 +267,7 @@ export default function VideoCard({ t }) {
  * height (measured, so the animation works for any text length / width).
  */
 function Excerpt({ text, expanded, onToggle }) {
+  const T = useContent(COPY.en, COPY.ar)
   const boxRef = useRef(null)
   const [heights, setHeights] = useState({ collapsed: 0, full: 0 })
 

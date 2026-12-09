@@ -1,24 +1,29 @@
+'use client'
+
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { ArrowRight, Menu, X } from 'lucide-react'
-import { isAr, pick, setLang } from '../../i18n/lang.js'
+import { otherLangPath } from '../../i18n/lang.js'
+import { useContent, useLang, useLocalePath } from '../../i18n/LangProvider.jsx'
+import { PATHS } from '../../site/paths.js'
 import './Navbar.css'
 
-const T = pick(
-  {
+const COPY = {
+  en: {
     brand: 'My Wellness My Future',
     home: 'My Wellness My Future, home',
-    links: ['Home', 'About', 'Services', 'Wellness', 'Events', 'Blog', 'Stories', 'Membership', 'FAQs', 'Contact'],
+    links: ['Home', 'About', 'Services', 'Wellness', 'Events', 'Blog', 'Contact'],
     main: 'Main',
     join: 'Join us',
     open: 'Open menu',
     close: 'Close menu',
-    lang: 'عربي',
+    lang: 'العربية',
     langLabel: 'اقرأ الموقع بالعربية',
   },
-  {
+  ar: {
     brand: 'صحتي مستقبلي',
     home: 'صحتي مستقبلي، الرئيسية',
-    links: ['الرئيسية', 'من نحن', 'الخدمات', 'العافية', 'الفعاليات', 'المدونة', 'قصص', 'العضوية', 'الأسئلة الشائعة', 'تواصل معنا'],
+    links: ['الرئيسية', 'من نحن', 'الخدمات', 'العافية', 'الفعاليات', 'المدونة', 'تواصل معنا'],
     main: 'القائمة الرئيسية',
     join: 'انضم إلينا',
     open: 'افتح القائمة',
@@ -26,32 +31,31 @@ const T = pick(
     lang: 'EN',
     langLabel: 'Read the site in English',
   },
-)
+}
 
+// in COPY.links order; page paths are the English ones (`to` turns them
+// into this page's language when rendered)
 const LINKS = [
   { href: '#home' },
-  { href: '/about.html' }, // its own page
-  { href: '/programs.html' }, // Programs & Services page
-  { href: '/categories.html' }, // Wellness Categories page
-  { href: '/events.html' },
-  { href: '/blog.html' },
-  { href: '#testimonials' },
-  { href: '#membership' },
-  { href: '#faq' },
-  { href: '/contact.html' },
-].map((l, i) => ({ ...l, label: T.links[i] }))
+  { href: PATHS.about }, // its own page
+  { href: PATHS.programs }, // Programs & Services page
+  { href: PATHS.categories }, // Wellness Categories page
+  { href: PATHS.events },
+  { href: PATHS.blog },
+  { href: PATHS.contact },
+]
 
 // the footer counts as the last link's neighbour: no link is active there
 const TRACKED = [...LINKS.map((l) => l.href).filter((h) => h.startsWith('#')), '#contact']
 const ALIAS = {}
 // the inner pages: their own link is the current one
 const PAGES = {
-  about: '/about.html',
-  programs: '/programs.html',
-  categories: '/categories.html',
-  events: '/events.html',
-  blog: '/blog.html',
-  contact: '/contact.html',
+  about: PATHS.about,
+  programs: PATHS.programs,
+  categories: PATHS.categories,
+  events: PATHS.events,
+  blog: PATHS.blog,
+  contact: PATHS.contact,
 }
 
 /*
@@ -70,7 +74,19 @@ const PAGES = {
 // page — 'about' | 'programs' | 'categories' | 'events' | 'blog' | 'contact' (links to the home page's sections lead back
 // home; that page's own link is current)
 function Navbar({ sectionsReady = true, page = 'home' }) {
+  const T = useContent(COPY.en, COPY.ar)
+  const lang = useLang()
+  const other = lang === 'ar' ? 'en' : 'ar'
+  const pathname = usePathname()
+  const to = useLocalePath()
   const home = page === 'home'
+  // where a link goes: on inner pages, the home page's sections are on the
+  // home page in this language (/ar/#faq); pages are in this language too
+  const hrefFor = (href) => {
+    if (!href.startsWith('#')) return to(href)
+    if (home) return href
+    return href === '#home' ? to('/') : `${to('/')}${href}`
+  }
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(home ? '#home' : PAGES[page])
   const [scrolled, setScrolled] = useState(false)
@@ -113,7 +129,7 @@ function Navbar({ sectionsReady = true, page = 'home' }) {
   const activeRef = useRef(active)
   const placePill = () => {
     const pill = pillRef.current
-    const link = linksRef.current?.querySelector(`[href="${activeRef.current}"]`)
+    const link = linksRef.current?.querySelector(`[href="${hrefFor(activeRef.current)}"]`)
     if (!pill) return
     if (!link) {
       pill.style.opacity = '0'
@@ -148,7 +164,7 @@ function Navbar({ sectionsReady = true, page = 'home' }) {
 
   return (
     <header className={`nav${open ? ' nav--open' : ''}${scrolled ? ' nav--scrolled' : ''}`}>
-      <a href={home ? '#home' : '/'} className="nav__brand" aria-label={T.home}>
+      <a href={home ? '#home' : to('/')} className="nav__brand" aria-label={T.home}>
         {/* drawn as a mask so it takes the menu's colour (cream / navy) */}
         <span className="nav__logo" aria-hidden="true" />
         <span className="nav__name">{T.brand}</span>
@@ -156,30 +172,30 @@ function Navbar({ sectionsReady = true, page = 'home' }) {
 
       <nav className="nav__links" aria-label={T.main} ref={linksRef}>
         <span className="nav__pill" ref={pillRef} aria-hidden="true" />
-        {LINKS.map((link) => (
+        {LINKS.map((link, i) => (
           <a
             key={link.href}
-            href={home || !link.href.startsWith('#') ? link.href : `/${link.href === '#home' ? '' : link.href}`}
+            href={hrefFor(link.href)}
             className="nav__link leaf-link"
             aria-current={link.href === active ? 'true' : undefined}
             onClick={() => setOpen(false)}
           >
-            {link.label}
+            {T.links[i]}
           </a>
         ))}
       </nav>
 
-      {/* the other language: the page reloads in it (i18n/lang.js) */}
-      <button
-        type="button"
+      {/* the same page in the other language (English at /, Arabic under /ar) */}
+      <a
+        href={otherLangPath(lang, pathname)}
         className="nav__lang"
-        lang={isAr ? 'en' : 'ar'}
+        lang={other}
+        hrefLang={other}
         aria-label={T.langLabel}
         title={T.langLabel}
-        onClick={() => setLang(isAr ? 'en' : 'ar')}
       >
         {T.lang}
-      </button>
+      </a>
 
       <span className="nav__divider" aria-hidden="true" />
 

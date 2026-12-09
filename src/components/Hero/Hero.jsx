@@ -1,9 +1,11 @@
+'use client'
+
 import { ArrowRight } from 'lucide-react'
-import { pick } from '../../i18n/lang.js'
+import { useContent } from '../../i18n/LangProvider.jsx'
 import './Hero.css'
 
-const T = pick(
-  {
+const COPY = {
+  en: {
     eyebrow: 'Live healthier. Longer.',
     line1: 'My Wellness.',
     line2: 'My Future.',
@@ -12,7 +14,7 @@ const T = pick(
     scroll: 'Scroll to explore',
     cta: 'Discover our programs',
   },
-  {
+  ar: {
     eyebrow: 'عِش بصحة أفضل. لعمر أطول.',
     line1: 'صحتي.',
     line2: 'مستقبلي.',
@@ -21,7 +23,7 @@ const T = pick(
     scroll: 'مرّر للاستكشاف',
     cta: 'اكتشف برامجنا',
   },
-)
+}
 
 /*
  * Hero — the tree-of-life lake video.
@@ -39,6 +41,7 @@ const T = pick(
  * CSS (transform/opacity only, so they stay smooth).
  */
 function Hero({ onReady }) {
+  const T = useContent(COPY.en, COPY.ar)
   return (
     <section className="hero" id="home">
       <div className="hero__paper" aria-hidden="true" />

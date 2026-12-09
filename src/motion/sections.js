@@ -50,14 +50,17 @@ export function sectionMotion() {
     /* ---------------- Membership ---------------- */
     blurHeading('.plans__title')
     riseIn(['.plans__eyebrow', '.plans__lead', '.plans__switch'], { trigger: '.plans__head', y: 20, stagger: 0.12, delay: 0.15 })
+    // only on the home page: elsewhere GSAP would warn about every missing target
     const featured = document.querySelector('.plans__card--featured')
-    gsap
-      .timeline({ scrollTrigger: { trigger: '.plans__grid', start: 'top 85%', once: true } })
-      .from('.plans__card:not(.plans__card--featured)', { y, opacity: 0, duration: 1.2, ease: 'cinema', stagger: 0.16, clearProps: 'transform,opacity' })
-      // Premium arrives last, from a little further, then lights up
-      .from(featured, { y: y * 1.6, scale: 0.94, opacity: 0, duration: 1.4, ease: 'cinema', clearProps: 'transform,opacity' }, 0.2)
-      .add(() => featured?.classList.add('is-lit'), '-=0.5')
-      .from('.plans__benefits li', { x: rtl ? 10 : -10, opacity: 0, duration: 0.6, ease: 'cinema', stagger: 0.03, clearProps: 'transform,opacity' }, '-=0.9')
+    if (featured) {
+      gsap
+        .timeline({ scrollTrigger: { trigger: '.plans__grid', start: 'top 85%', once: true } })
+        .from('.plans__card:not(.plans__card--featured)', { y, opacity: 0, duration: 1.2, ease: 'cinema', stagger: 0.16, clearProps: 'transform,opacity' })
+        // Premium arrives last, from a little further, then lights up
+        .from(featured, { y: y * 1.6, scale: 0.94, opacity: 0, duration: 1.4, ease: 'cinema', clearProps: 'transform,opacity' }, 0.2)
+        .add(() => featured.classList.add('is-lit'), '-=0.5')
+        .from('.plans__benefits li', { x: rtl ? 10 : -10, opacity: 0, duration: 0.6, ease: 'cinema', stagger: 0.03, clearProps: 'transform,opacity' }, '-=0.9')
+    }
 
     /* ---------------- FAQ ---------------- */
     blurHeading('.faq__title')

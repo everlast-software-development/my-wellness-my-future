@@ -1,4 +1,6 @@
-import { INTRO, withItalics } from './approachContent.jsx'
+'use client'
+
+import { useApproachContent, withItalics } from './approachContent.jsx'
 import './Approach.css'
 
 /*
@@ -9,6 +11,7 @@ import './Approach.css'
  * an icon row. The photo fades in as you scroll in (motion/scenes.js).
  */
 function Intro() {
+  const { INTRO } = useApproachContent()
   return (
     <section className="intro" id="about" aria-labelledby="intro-title">
       <div className="intro__bg" aria-hidden="true">

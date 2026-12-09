@@ -39,7 +39,7 @@ export function startMotion({ hero = true } = {}) {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       anchors: true, // smooth-scroll for in-page links like #about
     })
-    window.__lenis = lenis // the Promise pin settles through it (scenes.js)
+    window.__lenis = lenis // the home page scrolls to a #section through it
     lenis.on('scroll', ScrollTrigger.update)
     tick = (time) => lenis.raf(time * 1000)
     gsap.ticker.add(tick)

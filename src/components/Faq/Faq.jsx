@@ -1,26 +1,28 @@
+'use client'
+
 import { useEffect, useId, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import Pill from '../ui/Pill.jsx'
-import { pick } from '../../i18n/lang.js'
-import { FAQS } from './faqContent.js'
+import { useContent } from '../../i18n/LangProvider.jsx'
+import { useFaqContent } from './faqContent.js'
 import './Faq.css'
 
-const T = pick(
-  {
+const COPY = {
+  en: {
     eyebrow: 'FAQs',
     title: ['Everything you need to know ', 'before starting your journey'],
     contactTitle: 'Need more questions?',
     contactText: 'Our team is happy to help you find the right program.',
     contact: 'Contact us',
   },
-  {
+  ar: {
     eyebrow: 'الأسئلة الشائعة',
     title: ['كل ما تحتاج إلى معرفته ', 'قبل أن تبدأ رحلتك'],
     contactTitle: 'لديك أسئلة أخرى؟',
     contactText: 'يسعد فريقنا مساعدتك في اختيار البرنامج المناسب لك.',
     contact: 'تواصل معنا',
   },
-)
+}
 
 /*
  * FAQs — the photo fills the section behind a navy tint.
@@ -29,6 +31,8 @@ const T = pick(
  * starts open), answers slide open smoothly.
  */
 function Faq() {
+  const T = useContent(COPY.en, COPY.ar)
+  const { FAQS } = useFaqContent()
   const [open, setOpen] = useState(0)
   const baseId = useId()
   const listRef = useRef(null)

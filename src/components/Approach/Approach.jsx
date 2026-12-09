@@ -1,9 +1,14 @@
+'use client'
+
 import Pill from '../ui/Pill.jsx'
-import { MISSION, PROMISE, VISION, withItalics } from './approachContent.jsx'
-import { pick } from '../../i18n/lang.js'
+import { useApproachContent, withItalics } from './approachContent.jsx'
+import { useContent } from '../../i18n/LangProvider.jsx'
 import './Approach.css'
 
-const T = pick({ consult: 'Book a consultation' }, { consult: 'احجز استشارة' })
+const COPY = {
+  en: { consult: 'Book a consultation' },
+  ar: { consult: 'احجز استشارة' },
+}
 
 /*
  * "Our promise" after "How we care": a tall photo with three floating
@@ -14,6 +19,7 @@ const T = pick({ consult: 'Book a consultation' }, { consult: 'احجز استش
  */
 
 function Consult() {
+  const T = useContent(COPY.en, COPY.ar)
   return (
     <Pill href="#contact" variant="ghost" className="consult">
       {T.consult}
@@ -36,6 +42,7 @@ function PromiseCard({ variant, eyebrow, title, id, children }) {
 }
 
 function Approach() {
+  const { MISSION, VISION, PROMISE } = useApproachContent()
   return (
     <section className="promise" id="promise" aria-labelledby="promise-title">
       <div className="promise__stage">
