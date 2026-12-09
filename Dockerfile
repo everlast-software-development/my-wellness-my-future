@@ -1,5 +1,5 @@
 # ---- 1. Build the site ----
-FROM node:22-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -7,13 +7,13 @@ COPY . .
 RUN npm run build
 
 # ---- 2. The mini backend's dependencies (nodemailer only) ----
-FROM node:22-alpine AS api
+FROM node:24-alpine AS api
 WORKDIR /app/server
 COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev
 
 # ---- 3. Run: Caddy serves the built files and passes /api/* to Node ----
-FROM node:22-alpine
+FROM node:24-alpine
 RUN apk add --no-cache caddy
 WORKDIR /app
 COPY Caddyfile /etc/caddy/Caddyfile

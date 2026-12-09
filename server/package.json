@@ -4,7 +4,7 @@
   "description": "The site's mini backend: sends the contact and join forms by email (nodemailer)",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "scripts": {
     "start": "node index.js",
