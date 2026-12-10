@@ -1,6 +1,6 @@
 /* =========================================================
    Navbar — editorial: the logo on the left; plain links and the
-   other language on the right, on frosted glass from the top.
+   other language on the right; frosted glass once you scroll.
    ========================================================= */
 
 .nav {
@@ -12,6 +12,10 @@
   --nav-bar: linear-gradient(180deg, rgb(19 28 43 / 0.72), rgb(19 28 43 / 0.45));
   /* the lighter glass at the very top (before any scroll) */
   --nav-glass: linear-gradient(180deg, rgb(19 28 43 / 0.32), rgb(19 28 43 / 0.12));
+  /* the phone menu's panel and its current link: follow the page, like
+     the links' own colour does (navy over dark, cream over light) */
+  --nav-menu: rgb(19 28 43 / 0.88);
+  --nav-menu-current: #cfb497;
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
@@ -38,17 +42,15 @@
   transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* the same glass, lighter, from the very top: the menu is frosted over the
-   hero before any scroll. It steps aside once the full bar is in, so the
-   blur is never applied twice */
+/* at the very top: a faint tint only, no blur (a blur over the moving hero
+   cost scroll smoothness); the frosted bar comes in once you scroll. It
+   steps aside when the full bar is in */
 .nav::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -2;
   background: var(--nav-glass);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
-  backdrop-filter: blur(14px) saturate(130%);
   transition: opacity 0.5s ease;
 }
 
@@ -188,6 +190,8 @@ html[data-page='light'] .nav {
   --nav-ring: rgb(31 44 64 / 0.35);
   --nav-bar: linear-gradient(180deg, rgb(var(--night) / 0.85), rgb(var(--night) / 0.6));
   --nav-glass: linear-gradient(180deg, rgb(var(--night) / 0.5), rgb(var(--night) / 0.25));
+  --nav-menu: rgb(var(--night) / 0.94);
+  --nav-menu-current: #9c7c5b;
 }
 
 html[data-page='light'] .nav__logo {
@@ -224,8 +228,9 @@ html[data-page='light'] .nav__pill {
     gap: 2px;
     padding: 14px 20px;
     border-radius: 20px;
-    background: rgb(19 28 43 / 0.88);
+    background: var(--nav-menu);
     box-shadow: var(--glass-edge), var(--glass-glow);
+    -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
     opacity: 0;
     visibility: hidden;
@@ -245,7 +250,7 @@ html[data-page='light'] .nav__pill {
   }
 
   .nav__link[aria-current] {
-    color: #cfb497;
+    color: var(--nav-menu-current);
   }
 }
 

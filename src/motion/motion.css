@@ -98,6 +98,9 @@
   pointer-events: none;
   color: #000;
   opacity: 0.14; /* one layer opacity: overlapping parts don't darken */
+  /* its own layer: the scroll fade (vine.js) changes only its opacity,
+     which the compositor does without redrawing the drawing */
+  will-change: opacity;
   --vine-eye: #f4efe8;
 }
 

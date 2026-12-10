@@ -5,10 +5,11 @@ import { ScrollTrigger, gsap } from './core.js'
  *
  * One long ivy that runs the whole length of the page: it starts at the
  * top and winds down through the side margins, crossing behind the
- * sections now and then. It grows as you scroll down — the stem eases
- * after a point a little below the middle of the screen, and each leaf,
- * shoot, curl and flower unfurls as the stem passes it. Scrolling back up
- * never un-grows it.
+ * sections now and then. It's drawn once, fully grown, and its layer
+ * fades in as you scroll down (from faint at the top to full near the
+ * end). Only the layer's opacity changes, which the compositor does
+ * without redrawing anything. (It used to grow with the scroll, redrawing
+ * a page-tall drawing every frame: the main cause of scroll lag.)
  *
  * Drawn in black at low opacity (one layer opacity, so overlaps don't
  * darken), in page coordinates, so it scrolls with the page. The shape is
@@ -20,7 +21,6 @@ import { ScrollTrigger, gsap } from './core.js'
 
 const NS = 'http://www.w3.org/2000/svg'
 const SEED = 23
-const TIP = 0.78 // the stem grows to this far down the screen
 
 const n = (v) => Math.round(v * 10) / 10
 
@@ -109,10 +109,6 @@ function build(root, W, H, pts, seed) {
   root.style.height = `${H}px`
   const el = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H }, root)
 
-  // the whole stem, for measuring only (never painted)
-  const stem = svg('path', { d: smooth(pts), visibility: 'hidden' }, el)
-  const L = stem.getTotalLength()
-
   // what's painted is the stem in short pieces: as it grows only the piece
   // at its tip changes, so only that small area is repainted (one page-tall
   // path would repaint the whole page every frame)
@@ -130,12 +126,33 @@ function build(root, W, H, pts, seed) {
     return { segs: out, L: off }
   }
   const stems = pieces(pts, 1, 'vine__stem')
+  const L = stems.L
+
+  /*
+   * A point at length `l` along the stem, measured on the short piece that
+   * holds it. (This used to measure one hidden page-long path: every
+   * getPointAtLength on it walks the path from its start, and the build
+   * makes thousands of them — ~0.9s, during which the hero couldn't move.)
+   */
+  const segs = stems.segs
+  const pointAt = (l) => {
+    l = Math.max(0, Math.min(L, l))
+    let lo = 0
+    let hi = segs.length - 1
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1
+      if (segs[mid].off <= l) lo = mid
+      else hi = mid - 1
+    }
+    const seg = segs[lo]
+    return seg.el.getPointAtLength(Math.min(seg.L, l - seg.off))
+  }
 
   // length ↔ height along the stem (sampled; the stem only goes down)
   const STEP = 8
   const ys = []
   for (let l = 0, top = -Infinity; l <= L + STEP; l += STEP) {
-    top = Math.max(top, stem.getPointAtLength(Math.min(l, L)).y)
+    top = Math.max(top, pointAt(l).y)
     ys.push(top)
   }
   const lenAt = (yy) => {
@@ -153,8 +170,8 @@ function build(root, W, H, pts, seed) {
   // a thinner stem twining round the main one
   const twinPts = []
   for (let l = 0; l <= L; l += 26) {
-    const p = stem.getPointAtLength(l)
-    const q = stem.getPointAtLength(Math.min(L, l + 1))
+    const p = pointAt(l)
+    const q = pointAt(l + 1)
     const t = unit({ x: q.x - p.x, y: q.y - p.y })
     const o = Math.sin(l / 64) * 7
     twinPts.push({ x: p.x - t.y * o, y: p.y + t.x * o })
@@ -207,8 +224,8 @@ function build(root, W, H, pts, seed) {
 
   let s = 1
   for (let l = 60, i = 0; l < L - 30; l += 58 + rand() * 30, i++, s *= -1) {
-    const P = stem.getPointAtLength(l)
-    const Q = stem.getPointAtLength(Math.min(L, l + 2))
+    const P = pointAt(l)
+    const Q = pointAt(l + 2)
     const t = unit({ x: Q.x - P.x, y: Q.y - P.y }) // growing direction
     const nrm = { x: -t.y * s, y: t.x * s } // this node's side
     // keep shoots on the page
@@ -254,9 +271,6 @@ function build(root, W, H, pts, seed) {
     bloom(B.x, B.y, deg(dir) + (rand() - 0.5) * 30, leaf(24 + rand() * 16), 0.1)
     if (i % 4 === 1) bloom(B.x, B.y, deg(dir) - 50 * s, leaf(14 + rand() * 6), 0.25)
   }
-
-  // the measuring stem has done its job
-  stem.remove()
 
   // sort everything into horizontal bands, so the bands far from the screen
   // can be switched off (display: none): otherwise the browser re-processes
@@ -346,7 +360,9 @@ export function vineMotion() {
   const mm = gsap.matchMedia()
 
   mm.add('(min-width: 900px)', () => {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // always fully grown (see above): drawn once, never redrawn on scroll
+    const still = true
     const html = document.documentElement
     const navy = html.style.background
     html.style.background = 'rgb(var(--night))'
@@ -383,13 +399,11 @@ export function vineMotion() {
     const cull = () => page.cull(window.scrollY, window.scrollY + window.innerHeight)
     cull()
     const triggers = [ScrollTrigger.create({ start: 0, end: 'max', onUpdate: cull, onRefresh: cull })]
-    if (!still) {
-      const aim = () => {
-        // grows to a point a little below the middle of the screen
-        page.to(page.v.lenAt(window.scrollY + window.innerHeight * TIP))
-      }
-      triggers.push(ScrollTrigger.create({ start: 0, end: 'max', onUpdate: aim }))
-      aim()
+    // the layer fades in with the scroll: faint at the top, full by the end
+    // (its resting opacity is in motion.css). Reduced motion: just there.
+    let fade = null
+    if (!reduced) {
+      fade = gsap.fromTo(pageRoot, { opacity: 0.035 }, { opacity: 0.14, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } })
     }
 
     const onRefresh = () => make()
@@ -397,6 +411,8 @@ export function vineMotion() {
 
     return () => {
       triggers.forEach((t) => t.kill())
+      fade?.scrollTrigger?.kill()
+      fade?.kill()
       ScrollTrigger.removeEventListener('refresh', onRefresh)
       page.kill()
       html.classList.remove('has-vine')

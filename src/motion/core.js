@@ -2,6 +2,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
 import { CustomEase } from 'gsap/CustomEase'
+import { MQ } from './mq.js'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase)
 
@@ -17,7 +18,15 @@ CustomEase.create('lift', '0.33, 1, 0.68, 1')
 
 export const DUR = { xs: 0.4, s: 0.7, m: 1, l: 1.4, xl: 2.2 }
 
-export { MQ } from './mq.js'
+export { MQ }
+
+/*
+ * Phones: reveals start as soon as something is just inside the screen
+ * and finish quickly. A phone shows little at a time, so on desktop
+ * timings a block could sit half on screen and still empty.
+ */
+export const onPhone = () => window.matchMedia(MQ.mobile).matches
+export const PHONE = { start: 'top 96%', duration: 0.7, y: 18, stagger: 0.06 }
 
 /*
  * Masked line-by-line heading reveal.
@@ -72,6 +81,8 @@ export function revealHeading(el, { start = 'top 82%', delay = 0, stagger = 0.11
  */
 export function blurWords(el, { trigger = el, start = 'top 85%' } = {}) {
   if (!el) return null
+  const phone = onPhone()
+  if (phone) start = PHONE.start
   const split = SplitText.create(el, { type: 'words', wordsClass: 'blur-word' })
   // plays through once when it's reached (not tied to the scroll position,
   // so a heading is never left half-blurred)
@@ -82,9 +93,11 @@ export function blurWords(el, { trigger = el, start = 'top 85%' } = {}) {
       opacity: 1,
       filter: 'blur(0px)',
       yPercent: 0,
-      duration: 1.1,
+      duration: phone ? 0.8 : 1.1,
       ease: 'cinema',
-      stagger: 0.07,
+      // phones: all the words within 0.35s, however long the text (word by
+      // word, a long card took ~2s and sat half-empty on screen)
+      stagger: phone ? { amount: 0.35 } : 0.07,
       clearProps: 'filter',
       scrollTrigger: { trigger, start, once: true },
     },
@@ -96,6 +109,13 @@ export function blurWords(el, { trigger = el, start = 'top 85%' } = {}) {
 export function riseIn(targets, { trigger, start = 'top 80%', y = 40, stagger = 0.08, duration = DUR.m, delay = 0, ...rest } = {}) {
   const els = gsap.utils.toArray(targets)
   if (!els.length) return null
+  if (onPhone()) {
+    start = PHONE.start
+    duration = PHONE.duration
+    y = PHONE.y
+    stagger = PHONE.stagger
+    delay = 0
+  }
   return gsap.from(els, {
     y,
     opacity: 0,

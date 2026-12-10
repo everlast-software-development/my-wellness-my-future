@@ -1,4 +1,4 @@
-import { MQ, ScrollTrigger, blurWords, gsap } from './core.js'
+import { MQ, PHONE, ScrollTrigger, blurWords, gsap } from './core.js'
 
 /*
  * Scroll scenes for the light chapters (after the hero shrinks):
@@ -30,27 +30,30 @@ export function sceneMotion() {
       if (r) cleanups.push(() => r.split.revert())
     })
 
+    // phones: earlier and quicker (core.js, PHONE)
+    const rise = d ? { start: 'top 88%', duration: 1.1, y: 26, stagger: 0.12 } : PHONE
+
     gsap.utils.toArray('[data-rise]').forEach((el) => {
       gsap.from(el, {
-        y: 26,
+        y: rise.y,
         opacity: 0,
-        duration: 1.1,
+        duration: rise.duration,
         ease: 'cinema',
         clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        scrollTrigger: { trigger: el, start: rise.start, once: true },
       })
     })
 
     // groups whose children rise one after another
     gsap.utils.toArray('[data-rise-stagger]').forEach((el) => {
       gsap.from(el.children, {
-        y: 30,
+        y: d ? 30 : rise.y,
         opacity: 0,
-        duration: 1.1,
+        duration: rise.duration,
         ease: 'cinema',
-        stagger: 0.12,
+        stagger: rise.stagger,
         clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        scrollTrigger: { trigger: el, start: rise.start, once: true },
       })
     })
 
@@ -78,13 +81,13 @@ export function sceneMotion() {
     gsap.utils.toArray('.services__card').forEach((card, i) => {
       const photo = card.querySelector('.services__photo')
       gsap
-        .timeline({ scrollTrigger: { trigger: card, start: 'top 90%', once: true }, delay: d ? (i % 2) * 0.12 : 0 })
+        .timeline({ scrollTrigger: { trigger: card, start: d ? 'top 90%' : PHONE.start, once: true }, delay: d ? (i % 2) * 0.12 : 0 })
         .fromTo(
           card,
-          { y: d ? 70 : 40, opacity: 0, clipPath: 'inset(14% 0% 0% 0% round 24px)' },
-          { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 24px)', duration: 1.3, ease: 'cinema', clearProps: 'transform,opacity,clipPath' },
+          { y: d ? 70 : 24, opacity: 0, clipPath: 'inset(14% 0% 0% 0% round 24px)' },
+          { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 24px)', duration: d ? 1.3 : 0.8, ease: 'cinema', clearProps: 'transform,opacity,clipPath' },
         )
-        .from(photo, { scale: 1.3, duration: 1.8, ease: 'cinema', clearProps: 'transform' }, 0)
+        .from(photo, { scale: d ? 1.3 : 1.12, duration: d ? 1.8 : 1, ease: 'cinema', clearProps: 'transform' }, 0)
     })
 
     /* ---------- Promise: pins, then the photo opens up (desktop) ---------- */
@@ -111,7 +114,7 @@ export function sceneMotion() {
        * cut-out is shifted right by the same amount, so the card itself
        * stays centred. Both return to 0 as it opens.
        */
-      const tl = gsap
+      gsap
         .timeline({
           defaults: { ease: 'none' },
           scrollTrigger: {

@@ -1,4 +1,4 @@
-import { DUR, MQ, blurWords, gsap, riseIn } from './core.js'
+import { DUR, MQ, PHONE, blurWords, gsap, riseIn } from './core.js'
 
 /*
  * Per-section reveals for Testimonials, Membership and FAQ (the footer
@@ -37,8 +37,8 @@ export function sectionMotion() {
       const m = cardMoves[i % cardMoves.length]
       const body = card.querySelector('.voices__body')
       gsap
-        .timeline({ scrollTrigger: { trigger: '.voices__grid', start: 'top 85%', once: true }, delay: m.delay })
-        .from(card, { y: d ? m.y : 40, opacity: 0, duration: 1.3, ease: 'cinema', clearProps: 'transform,opacity' })
+        .timeline({ scrollTrigger: { trigger: '.voices__grid', start: d ? 'top 85%' : PHONE.start, once: true }, delay: d ? m.delay : 0 })
+        .from(card, { y: d ? m.y : PHONE.y, opacity: 0, duration: d ? 1.3 : 0.8, ease: 'cinema', clearProps: 'transform,opacity' })
         // quote text: masked upward reveal
         .fromTo(
           body,
@@ -54,10 +54,10 @@ export function sectionMotion() {
     const featured = document.querySelector('.plans__card--featured')
     if (featured) {
       gsap
-        .timeline({ scrollTrigger: { trigger: '.plans__grid', start: 'top 85%', once: true } })
-        .from('.plans__card:not(.plans__card--featured)', { y, opacity: 0, duration: 1.2, ease: 'cinema', stagger: 0.16, clearProps: 'transform,opacity' })
+        .timeline({ scrollTrigger: { trigger: '.plans__grid', start: d ? 'top 85%' : PHONE.start, once: true } })
+        .from('.plans__card:not(.plans__card--featured)', { y, opacity: 0, duration: d ? 1.2 : 0.7, ease: 'cinema', stagger: d ? 0.16 : 0.06, clearProps: 'transform,opacity' })
         // Premium arrives last, from a little further, then lights up
-        .from(featured, { y: y * 1.6, scale: 0.94, opacity: 0, duration: 1.4, ease: 'cinema', clearProps: 'transform,opacity' }, 0.2)
+        .from(featured, { y: y * 1.6, scale: 0.94, opacity: 0, duration: d ? 1.4 : 0.8, ease: 'cinema', clearProps: 'transform,opacity' }, d ? 0.2 : 0.05)
         .add(() => featured.classList.add('is-lit'), '-=0.5')
         .from('.plans__benefits li', { x: rtl ? 10 : -10, opacity: 0, duration: 0.6, ease: 'cinema', stagger: 0.03, clearProps: 'transform,opacity' }, '-=0.9')
     }

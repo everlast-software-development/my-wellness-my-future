@@ -98,6 +98,20 @@
   .curve-line {
     display: none;
   }
+
+  /* compact: clear the navbar (~80px) and a little more, and no room kept
+     below for the curve, which isn't drawn here (was ~420px on a phone) */
+  .page-head {
+    padding: calc(80px + clamp(28px, 5vh, 48px)) 20px clamp(40px, 6vh, 56px);
+  }
+
+  .page-head__title {
+    font-size: clamp(2.5rem, 10.5vw, 3.6rem);
+  }
+
+  .page-head__crumbs ol {
+    margin-top: clamp(16px, 2.6vh, 24px);
+  }
 }
 
 /* phones: a three-step trail stays on one line (or wraps whole steps) */
