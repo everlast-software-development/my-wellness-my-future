@@ -1,13 +1,50 @@
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, Check, ShieldCheck } from 'lucide-react'
-import { PLANS } from './membershipContent.js'
+import { Check, ShieldCheck } from 'lucide-react'
+import Pill from '../ui/Pill.jsx'
+import { useContent } from '../../i18n/LangProvider.jsx'
+import { useMembershipContent } from './membershipContent.js'
 import './Membership.css'
+
+const COPY = {
+  en: {
+    eyebrow: 'Go deeper',
+    title: ['Prioritize your healing with ', 'flexible therapy plans'],
+    lead: 'Our membership options are built to support your well-being at every stage.',
+    billing: 'Billing period',
+    monthly: 'Monthly',
+    yearly: 'Yearly',
+    ideal: 'Ideal for: ',
+    free: 'Free',
+    perMonth: 'AED / month',
+    perYear: 'AED / year',
+    secure: 'Secure payments guaranteed',
+    benefits: 'Benefits',
+  },
+  ar: {
+    eyebrow: 'تعمّق أكثر',
+    title: ['اجعل تعافيك أولوية مع ', 'خطط علاجية مرنة'],
+    lead: 'صُمّمت خيارات العضوية لدينا لتدعم رفاهك في كل مرحلة.',
+    billing: 'فترة الدفع',
+    monthly: 'شهري',
+    yearly: 'سنوي',
+    ideal: 'الفئة المستهدفة: ',
+    free: 'مجانًا',
+    perMonth: 'درهم / شهريًا',
+    perYear: 'درهم / سنويًا',
+    secure: 'مدفوعات آمنة ومضمونة',
+    benefits: 'المزايا',
+  },
+}
 
 /*
  * Membership / subscription plans — dark section with three plan cards
  * (Premium highlighted) and a monthly / yearly billing switch.
  */
 function Membership() {
+  const T = useContent(COPY.en, COPY.ar)
+  const { PLANS } = useMembershipContent()
   const [billing, setBilling] = useState('monthly')
 
 
@@ -15,18 +52,18 @@ function Membership() {
     <section className="plans" id="membership" aria-labelledby="plans-title">
       <div className="plans__inner">
         <header className="plans__head">
-          <p className="plans__eyebrow" data-reveal>
-            <span aria-hidden="true" />
-            Go deeper
+          <p className="eyebrow eyebrow--center plans__eyebrow" data-reveal>
+            {T.eyebrow}
           </p>
           <h2 className="plans__title" id="plans-title" data-reveal>
-            Prioritize your healing with <em>flexible therapy plans</em>
+            {T.title[0]}
+            <em>{T.title[1]}</em>
           </h2>
           <p className="plans__lead" data-reveal>
-            Our membership options are built to support your well-being at every stage.
+            {T.lead}
           </p>
 
-          <div className="plans__switch" role="group" aria-label="Billing period" data-reveal>
+          <div className="plans__switch" role="group" aria-label={T.billing} data-reveal>
             <span className="plans__switch-thumb" data-billing={billing} aria-hidden="true" />
             {['monthly', 'yearly'].map((b) => (
               <button
@@ -36,13 +73,13 @@ function Membership() {
                 aria-pressed={billing === b}
                 onClick={() => setBilling(b)}
               >
-                {b === 'monthly' ? 'Monthly' : 'Yearly'}
+                {b === 'monthly' ? T.monthly : T.yearly}
               </button>
             ))}
           </div>
         </header>
 
-        <div className="plans__grid">
+        <div className="plans__grid m-swipe">
           {PLANS.map((plan) => {
             const price = plan[billing]
             return (
@@ -52,35 +89,33 @@ function Membership() {
                 data-reveal
               >
                 <h3 className="plans__name">{plan.name}</h3>
-                <p className="plans__ideal">Ideal for: {plan.idealFor}</p>
+                <p className="plans__ideal">{T.ideal}
+                  {plan.idealFor}</p>
 
                 {/* key change re-runs the little fade when the billing period switches */}
                 <p className="plans__price">
                   {price === 0 ? (
-                    <span className="plans__amount">Free</span>
+                    <span className="plans__amount">{T.free}</span>
                   ) : (
                     <>
                       <AnimatedPrice value={price} longest={Math.max(plan.monthly, plan.yearly)} />
                       <span className="plans__currency" key={billing}>
-                        AED / {billing === 'monthly' ? 'month' : 'year'}
+                        {billing === 'monthly' ? T.perMonth : T.perYear}
                       </span>
                     </>
                   )}
                 </p>
 
-                <a href="#contact" className="plans__cta">
+                <Pill href="#contact" variant="ghost" className="plans__cta">
                   {plan.cta}
-                  <span className="plans__cta-icon" aria-hidden="true">
-                    <ArrowRight size={18} strokeWidth={1.75} />
-                  </span>
-                </a>
+                </Pill>
 
                 <p className="plans__secure">
                   <ShieldCheck size={16} strokeWidth={1.75} aria-hidden="true" />
-                  Secure payments guaranteed
+                  {T.secure}
                 </p>
 
-                <h4 className="plans__benefits-title">Benefits</h4>
+                <h4 className="plans__benefits-title">{T.benefits}</h4>
                 <ul className="plans__benefits">
                   {plan.benefits.map((b) => (
                     <li key={b}>

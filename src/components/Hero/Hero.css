@@ -67,6 +67,14 @@
   pointer-events: none;
 }
 
+/* right to left: the whole scene (video, sun, shade) is mirrored so the
+   tree stands on the left, clear of the text, and the shade comes from the
+   right. On .hero__scene, which GSAP only clips: on the video itself GSAP
+   would fold this `scale` into its own transform and turn it upside down */
+html[dir='rtl'] .hero__scene {
+  scale: -1 1;
+}
+
 /* ---------- content ---------- */
 
 .hero__content {
@@ -98,9 +106,14 @@
   transform-origin: left;
 }
 
+html[dir='rtl'] .hero__rule {
+  background: linear-gradient(270deg, rgb(236 229 219 / 0.6), rgb(236 229 219 / 0));
+  transform-origin: right;
+}
+
 .hero__title {
   margin: 0 0 clamp(22px, 4vh, 36px);
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Cormorant Garamond", 'Noto Naskh Arabic', Georgia, serif;
   font-size: clamp(3.4rem, 7.6vw, 7.4rem);
   font-weight: 300;
   line-height: 0.98;
@@ -112,15 +125,19 @@
 .hero__mask {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
 }
 
 .hero__line {
   display: block;
 }
 
+/* background-clip: text only paints inside the box, and the tight
+   line-height leaves the y's tail below it: extend the box, not the line */
 .hero__line--accent {
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
   background: linear-gradient(90deg, #d9d6bf, #b8c19f 55%, #a9bd92);
   -webkit-background-clip: text;
   background-clip: text;
@@ -139,7 +156,7 @@
 .hero__scroll {
   position: absolute;
   z-index: 10;
-  left: var(--hero-pad);
+  inset-inline-start: var(--hero-pad);
   bottom: clamp(70px, 13vh, 130px);
   display: flex;
   align-items: center;
@@ -173,7 +190,7 @@
 .hero__trail {
   position: absolute;
   z-index: 10;
-  left: calc(var(--hero-pad) + 12.5px);
+  inset-inline-start: calc(var(--hero-pad) + 12.5px);
   bottom: 0;
   width: 1px;
   height: clamp(50px, 11vh, 110px);
@@ -244,37 +261,113 @@
 
 /* ---------- small screens ---------- */
 
+/* the buttons are for phones (desktop has the card button: .hero__card-cta) */
+.hero__actions {
+  display: none;
+}
+
+/*
+ * Phones: an editorial cover. The tree fills the top of the screen; the
+ * words sit at the bottom over a deep navy fade, centred, with a big
+ * title and two ways on (programs, contact) in place of the scroll cue.
+ * Centred with auto margins, not transforms: the entrance animates these
+ * with transforms.
+ */
 @media (max-width: 700px) {
   .hero {
-    justify-content: flex-start;
+    justify-content: flex-end;
   }
 
   .hero__content {
-    margin-top: 22vh;
+    margin: 0 auto;
+    padding-bottom: calc(clamp(36px, 7vh, 64px) + env(safe-area-inset-bottom));
+    text-align: center;
+    /* a soft navy halo: the top lines can sit on the bright tree (short
+       screens), where the fade hasn't reached yet */
+    text-shadow: 0 2px 18px rgb(19 28 43 / 0.6), 0 0 3px rgb(19 28 43 / 0.35);
+  }
+
+  /* narrow crop: the tree in the middle of the screen */
+  .hero__image {
+    object-position: 66% 50%;
+  }
+
+  .hero__eyebrow {
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: clamp(16px, 2.6vh, 24px);
+    letter-spacing: 0.3em;
+    color: rgb(236 229 219 / 0.92);
+  }
+
+  /* the line beside the eyebrow trails off to one side: it doesn't sit
+     well on centred text */
+  .hero__rule {
+    display: none;
+  }
+
+  /* as wide as the screen allows: "My Wellness." on one line */
+  .hero__title {
+    margin-bottom: clamp(16px, 2.6vh, 24px);
+    font-size: clamp(3rem, 15vw, 4.6rem);
+    line-height: 0.96;
+  }
+
+  .hero__subtitle {
+    max-width: 30em;
+    margin-inline: auto;
+    font-size: 1rem;
   }
 
   .hero__subtitle br {
     display: none;
   }
 
-  /* narrow crop: aim at the tree (≈62% across the video) */
-  .hero__image {
-    object-position: 63% 50%;
+  .hero__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    margin-top: clamp(24px, 4vh, 36px);
   }
 
-  .hero__eyebrow {
-    letter-spacing: 0.3em;
-    gap: 14px;
+  /* no halo on the cream button's dark label, nor on the gradient line (its
+     letters are see-through: a shadow would show through and grey them) */
+  .hero__actions .pill,
+  .hero__line--accent {
+    text-shadow: none;
   }
 
+  .hero__contact {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: rgb(236 229 219 / 0.9);
+  }
+
+  /* the buttons take the cue's place */
+  .hero__cue {
+    display: none;
+  }
+
+  /* navy rising from the bottom under the words; a touch at the top for
+     the menu; the tree stays clear in between */
   .hero__shade {
     background:
-      linear-gradient(180deg, rgb(19 28 43 / 0.78) 0%, rgb(19 28 43 / 0.66) 52%, rgb(19 28 43 / 0.15) 72%, transparent 85%);
+      linear-gradient(0deg, rgb(19 28 43 / 0.94) 0%, rgb(19 28 43 / 0.82) 28%, rgb(19 28 43 / 0.35) 52%, rgb(19 28 43 / 0) 66%),
+      linear-gradient(180deg, rgb(19 28 43 / 0.55) 0%, rgb(19 28 43 / 0) 16%);
   }
 
   .hero__sun {
     width: 90vw;
-    top: 40%;
+    top: 14%;
+  }
+}
+
+/* phones held upright get the portrait still (see Hero.jsx), cropped
+   around the tree: 66% puts its trunk in the middle of the screen */
+@media (max-width: 700px) and (orientation: portrait) {
+  .hero__still {
+    object-position: 66% 50%;
   }
 }
 

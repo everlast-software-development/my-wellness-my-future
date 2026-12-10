@@ -1,15 +1,17 @@
-import { ArrowRight } from 'lucide-react'
-import { INTRO, withItalics } from './approachContent.jsx'
+'use client'
+
+import { useApproachContent, withItalics } from './approachContent.jsx'
 import './Approach.css'
 
 /*
  * Intro ("Our philosophy") — the photo fills the section on the right and
  * melts into the warm cream page on the left (same colour as its sky and
  * as the paper the hero shrinks onto), so the section reads as part of the
- * page. Copy on the left: eyebrow, headline, text, a pill, and our goals as
+ * page. Copy on the left: eyebrow, headline, text, and our goals as
  * an icon row. The photo fades in as you scroll in (motion/scenes.js).
  */
 function Intro() {
+  const { INTRO } = useApproachContent()
   return (
     <section className="intro" id="about" aria-labelledby="intro-title">
       <div className="intro__bg" aria-hidden="true">
@@ -17,7 +19,7 @@ function Intro() {
       </div>
 
       <div className="intro__copy">
-        <p className="eyebrow intro__eyebrow" data-rise>
+        <p className="eyebrow" data-rise>
           {INTRO.eyebrow}
         </p>
 
@@ -32,11 +34,6 @@ function Intro() {
         <p className="intro__text" data-rise>
           {INTRO.text}
         </p>
-
-        <a href="#goals" className="intro__cta" data-rise>
-          {INTRO.goalsTitle}
-          <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
-        </a>
 
         <ul className="intro__goal-list" id="goals" aria-label={INTRO.goalsTitle} data-rise-stagger>
           {INTRO.goals.map(({ text, icon: Icon }) => (

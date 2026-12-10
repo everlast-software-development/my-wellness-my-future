@@ -1,7 +1,23 @@
+'use client'
+
 import { Quote } from 'lucide-react'
-import { TESTIMONIALS } from './testimonialsContent.js'
+import { useContent } from '../../i18n/LangProvider.jsx'
+import { useTestimonialsContent } from './testimonialsContent.js'
 import VideoCard from './VideoCard.jsx'
 import './Testimonials.css'
+
+const COPY = {
+  en: {
+    eyebrow: 'Testimonials & Success Stories',
+    title: ['Voices of ', 'Transformation'],
+    lead: 'Hear real stories from people who found clarity, strength, and healing.',
+  },
+  ar: {
+    eyebrow: 'آراء أعضائنا وقصص النجاح',
+    title: ['أصوات ', 'التحوّل'],
+    lead: 'استمع إلى قصص حقيقية لأشخاص وجدوا الوضوح والقوة والتعافي.',
+  },
+}
 
 /*
  * "Voices of Transformation" — centered heading and a row of tall cards.
@@ -10,23 +26,25 @@ import './Testimonials.css'
  * inside the card).
  */
 function Testimonials() {
-    return (
+  const T = useContent(COPY.en, COPY.ar)
+  const { TESTIMONIALS } = useTestimonialsContent()
+  return (
     <section className="voices" id="testimonials" aria-labelledby="voices-title">
       <div className="voices__inner">
         <header className="voices__head">
-          <p className="voices__eyebrow" data-reveal>
-            <span aria-hidden="true" />
-            Testimonials &amp; Success Stories
+          <p className="eyebrow eyebrow--center voices__eyebrow" data-reveal>
+            {T.eyebrow}
           </p>
           <h2 className="voices__title" id="voices-title" data-reveal>
-            Voices of <em>Transformation</em>
+            {T.title[0]}
+            <em>{T.title[1]}</em>
           </h2>
           <p className="voices__lead" data-reveal>
-            Hear real stories from people who found clarity, strength, and healing.
+            {T.lead}
           </p>
         </header>
 
-        <div className="voices__grid">
+        <div className="voices__grid m-swipe">
           {TESTIMONIALS.map((t) =>
             t.youtubeId ? <VideoCard key={t.id} t={t} /> : <PhotoCard key={t.id} t={t} />,
           )}

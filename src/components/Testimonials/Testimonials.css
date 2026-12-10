@@ -25,22 +25,6 @@
   margin-bottom: clamp(36px, 6vh, 60px);
 }
 
-.voices__eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 clamp(12px, 2vh, 20px);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.voices__eyebrow span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-blue);
-}
-
 .voices__title {
   margin: 0;
   font-family: var(--font-display);
@@ -266,6 +250,16 @@
 
 .voices__more:hover { opacity: 1; }
 
+/* touch: a finger-sized target, in the same place (8px more above and
+   below, given back by the margins) */
+@media (pointer: coarse) {
+  .voices__more {
+    margin-top: 2px;
+    margin-bottom: -8px;
+    padding-block: 8px;
+  }
+}
+
 .voices__more svg { transition: rotate 0.4s var(--ease-out); }
 .voices__more[aria-expanded='true'] svg { rotate: 180deg; }
 
@@ -449,10 +443,14 @@
   transition: transform 0.3s linear;
 }
 
+html[dir='rtl'] .voices__progress span {
+  transform-origin: right;
+}
+
 .voices__close {
   position: absolute;
   top: 14px;
-  right: 14px;
+  inset-inline-end: 14px;
   z-index: 4;
   display: grid;
   place-items: center;

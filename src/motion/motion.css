@@ -15,8 +15,7 @@
 .hero__gradient,
 .voices__title em,
 .plans__title em,
-.faq__title em,
-.footer__title em {
+.faq__title em {
   font-style: normal;
   background-image: linear-gradient(
     90deg,
@@ -42,20 +41,10 @@
 /* ---------- press feedback ---------- */
 
 :where(
-  .nav__cta, .plans__cta,
-  .faq__contact-button, .footer__join, .voices__more,
+  .voices__more,
   .dimensions__arrow, .plans__switch-option, .faq__q button
 ):active {
   scale: 0.97;
-}
-
-:where(
-  .nav__cta, .plans__cta,
-  .faq__contact-button, .footer__join
-) {
-  transition-property: background, color, border-color, box-shadow, translate, scale;
-  transition-duration: 0.35s;
-  transition-timing-function: var(--ease-cinema);
 }
 
 /* ---------- about / footer / membership hovers ---------- */
@@ -98,4 +87,105 @@
 
 @media (prefers-reduced-motion: reduce) {
   .plans__benefits li { transition: none; }
+}
+
+/* ---------- the growing vine (home page, motion/vine.js) ---------- */
+.vine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1; /* under everything: it shows through the cream sections */
+  pointer-events: none;
+  color: #000;
+  opacity: 0.14; /* one layer opacity: overlapping parts don't darken */
+  /* its own layer: the scroll fade (vine.js) changes only its opacity,
+     which the compositor does without redrawing the drawing */
+  will-change: opacity;
+  --vine-eye: #f4efe8;
+}
+
+/* while the vine is on, the page colour is painted once, on <html> (set
+   in vine.js: it overrides the inline navy), and the cream sections let it
+   show instead of painting their own, so the vine is
+   seen through them; photos, cards, the hero and the footer cover it.
+   (Not the intro: it paints the hero's sky, and the vine starts after it) */
+html.has-vine body,
+html.has-vine :is(.promise, .services, .voices, .plans, .faq) {
+  background: transparent;
+}
+
+.vine svg {
+  display: block;
+  overflow: visible;
+}
+
+.vine__stem,
+.vine__twin,
+.vine__shoot,
+.vine__tendril {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+
+.vine__stem {
+  stroke-width: 3;
+}
+
+.vine__twin {
+  stroke-width: 1.5;
+}
+
+.vine__shoot {
+  stroke-width: 1.8;
+}
+
+.vine__tendril {
+  stroke-width: 1.4;
+}
+
+.vine__leaf {
+  fill: currentColor;
+}
+
+.vine__vein {
+  fill: none;
+  stroke: var(--vine-eye);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.vine__eye {
+  fill: var(--vine-eye);
+}
+
+/* shoots and curls draw themselves out... */
+.vine__draw {
+  stroke-dasharray: var(--l);
+  stroke-dashoffset: var(--l);
+  visibility: hidden; /* a round cap would show a dot */
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vine__draw.is-on {
+  visibility: visible;
+  stroke-dashoffset: 0;
+}
+
+/* ...and leaves and flowers unfurl from their base */
+.vine__bloom {
+  transform: scale(0) rotate(-35deg);
+  transition: transform 1.1s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.is-on > .vine__bloom {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vine__draw,
+  .vine__bloom {
+    transition: none;
+  }
 }

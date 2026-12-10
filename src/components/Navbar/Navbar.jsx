@@ -1,25 +1,63 @@
+'use client'
+
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowRight, Menu, X } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { Menu, X } from 'lucide-react'
+import { otherLangPath } from '../../i18n/lang.js'
+import { useContent, useLang, useLocalePath } from '../../i18n/LangProvider.jsx'
+import { PATHS } from '../../site/paths.js'
 import './Navbar.css'
 
+const COPY = {
+  en: {
+    home: 'My Wellness My Future, home',
+    links: ['Home', 'About', 'Services', 'Wellness', 'Events', 'Blog', 'Contact'],
+    main: 'Main',
+    open: 'Open menu',
+    close: 'Close menu',
+    lang: 'العربية',
+    langLabel: 'اقرأ الموقع بالعربية',
+  },
+  ar: {
+    home: 'صحتي مستقبلي، الرئيسية',
+    links: ['الرئيسية', 'من نحن', 'الخدمات', 'العافية', 'الفعاليات', 'المدونة', 'تواصل معنا'],
+    main: 'القائمة الرئيسية',
+    open: 'افتح القائمة',
+    close: 'أغلق القائمة',
+    lang: 'EN',
+    langLabel: 'Read the site in English',
+  },
+}
+
+// in COPY.links order; page paths are the English ones (`to` turns them
+// into this page's language when rendered)
 const LINKS = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Services', href: '#services' },
-  { label: 'Stories', href: '#testimonials' },
-  { label: 'Membership', href: '#membership' },
-  { label: 'FAQs', href: '#faq' },
+  { href: '#home' },
+  { href: PATHS.about }, // its own page
+  { href: PATHS.programs }, // Programs & Services page
+  { href: PATHS.categories }, // Wellness Categories page
+  { href: PATHS.events },
+  { href: PATHS.blog },
+  { href: PATHS.contact },
 ]
 
 // the footer counts as the last link's neighbour: no link is active there
-const TRACKED = [...LINKS.map((l) => l.href), '#promise', '#contact']
-// chapters that belong to a link
-const ALIAS = { '#promise': '#about' }
+const TRACKED = [...LINKS.map((l) => l.href).filter((h) => h.startsWith('#')), '#contact']
+const ALIAS = {}
+// the inner pages: their own link is the current one
+const PAGES = {
+  about: PATHS.about,
+  programs: PATHS.programs,
+  categories: PATHS.categories,
+  events: PATHS.events,
+  blog: PATHS.blog,
+  contact: PATHS.contact,
+}
 
 /*
  * Fixed navbar, editorial style.
- *  - Left: logo + the name in serif. Right: plain text links,
- *    a hairline divider and a round arrow button (join).
+ *  - Left: the logo (the name is its label). Right: plain text links and the
+ *    other language.
  *  - Transparent over the hero; once you scroll it gains a glass bar.
  *  - A thin underline slides under the link of the section you're in. The
  *    section that's "current" is the last one crossing the middle of the
@@ -28,9 +66,25 @@ const ALIAS = { '#promise': '#about' }
  */
 // `sectionsReady`: the sections below the hero mount progressively (App.jsx),
 // so the scroll tracker is set up again once they are all in the page.
-function Navbar({ sectionsReady = true }) {
+// `page`: 'home' (one long page, links scroll to its sections), or an inner
+// page — 'about' | 'programs' | 'categories' | 'events' | 'blog' | 'contact' (links to the home page's sections lead back
+// home; that page's own link is current)
+function Navbar({ sectionsReady = true, page = 'home' }) {
+  const T = useContent(COPY.en, COPY.ar)
+  const lang = useLang()
+  const other = lang === 'ar' ? 'en' : 'ar'
+  const pathname = usePathname()
+  const to = useLocalePath()
+  const home = page === 'home'
+  // where a link goes: on inner pages, the home page's sections are on the
+  // home page in this language (/ar/#faq); pages are in this language too
+  const hrefFor = (href) => {
+    if (!href.startsWith('#')) return to(href)
+    if (home) return href
+    return href === '#home' ? to('/') : `${to('/')}${href}`
+  }
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState('#home')
+  const [active, setActive] = useState(home ? '#home' : PAGES[page])
   const [scrolled, setScrolled] = useState(false)
   const linksRef = useRef(null)
   const pillRef = useRef(null)
@@ -52,6 +106,7 @@ function Navbar({ sectionsReady = true }) {
 
   // which section is current
   useEffect(() => {
+    if (!home) return
     const sections = TRACKED.map((id) => document.querySelector(id)).filter(Boolean)
     const inView = new Set()
     const io = new IntersectionObserver(
@@ -64,13 +119,13 @@ function Navbar({ sectionsReady = true }) {
     )
     sections.forEach((s) => io.observe(s))
     return () => io.disconnect()
-  }, [sectionsReady])
+  }, [sectionsReady, home])
 
   // slide the underline under the active link
   const activeRef = useRef(active)
   const placePill = () => {
     const pill = pillRef.current
-    const link = linksRef.current?.querySelector(`[href="${activeRef.current}"]`)
+    const link = linksRef.current?.querySelector(`[href="${hrefFor(activeRef.current)}"]`)
     if (!pill) return
     if (!link) {
       pill.style.opacity = '0'
@@ -105,37 +160,42 @@ function Navbar({ sectionsReady = true }) {
 
   return (
     <header className={`nav${open ? ' nav--open' : ''}${scrolled ? ' nav--scrolled' : ''}`}>
-      <a href="#home" className="nav__brand" aria-label="My Wellness My Future, home">
+      <a href={home ? '#home' : to('/')} className="nav__brand" aria-label={T.home}>
         {/* drawn as a mask so it takes the menu's colour (cream / navy) */}
         <span className="nav__logo" aria-hidden="true" />
-        <span className="nav__name">My Wellness My Future</span>
       </a>
 
-      <nav className="nav__links" aria-label="Main" ref={linksRef}>
+      <nav className="nav__links" aria-label={T.main} ref={linksRef}>
         <span className="nav__pill" ref={pillRef} aria-hidden="true" />
-        {LINKS.map((link) => (
+        {LINKS.map((link, i) => (
           <a
             key={link.href}
-            href={link.href}
-            className="nav__link"
+            href={hrefFor(link.href)}
+            className="nav__link leaf-link"
             aria-current={link.href === active ? 'true' : undefined}
             onClick={() => setOpen(false)}
           >
-            {link.label}
+            {T.links[i]}
           </a>
         ))}
       </nav>
 
-      <span className="nav__divider" aria-hidden="true" />
-
-      <a href="#contact" className="nav__cta" aria-label="Join us" title="Join us" data-magnetic>
-        <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" />
+      {/* the same page in the other language (English at /, Arabic under /ar) */}
+      <a
+        href={otherLangPath(lang, pathname)}
+        className="nav__lang"
+        lang={other}
+        hrefLang={other}
+        aria-label={T.langLabel}
+        title={T.langLabel}
+      >
+        {T.lang}
       </a>
 
       <button
         type="button"
         className="nav__toggle"
-        aria-label={open ? 'Close menu' : 'Open menu'}
+        aria-label={open ? T.close : T.open}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >

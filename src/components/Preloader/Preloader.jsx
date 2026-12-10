@@ -1,15 +1,24 @@
-import { useEffect, useRef, useState } from 'react'
+'use client'
 
-// When the CSS drawing in index.html finishes (draw 2.4s, fill ends 2.75s).
+import { useEffect, useRef, useState } from 'react'
+import { LOGO_FILL, LOGO_PATH, LOGO_VIEWBOX } from '../../assets/logo.js'
+import { useContent } from '../../i18n/LangProvider.jsx'
+import './Preloader.css'
+
+// the brand name under the logo
+const NAME = { en: 'My Wellness My Future', ar: 'صحتي مستقبلي' }
+
+// When the CSS drawing (Preloader.css) finishes (draw 2.4s, fill ends 2.75s).
 const DRAWN_AT_S = 2.75
 
 /**
  * Intro loader controller.
  *
- * The loader itself is static markup in index.html (#boot) so it paints and
- * starts drawing the logo before any JavaScript loads. This component never
- * renders its own copy: it drives that same element, so the drawing runs
- * once, uninterrupted, with no handover.
+ * The loader itself is static markup (#boot, written into the page's HTML
+ * by BootMarkup below) so it paints and starts drawing the logo before any
+ * JavaScript loads. This component never renders its own copy: it drives
+ * that same element, so the drawing runs once, uninterrupted, with no
+ * handover.
  *
  *  1. shows the name and feeds the progress bar
  *  2. once the page is ready AND the drawing is done, flies the logo into
@@ -24,7 +33,7 @@ function Preloader({ progress, ready, onDrawn, onReveal }) {
   const [drawn, setDrawn] = useState(false)
   const rootRef = useRef(null)
 
-  // adopt the loader from index.html
+  // adopt the loader written into the page
   useEffect(() => {
     const root = document.getElementById('boot')
     rootRef.current = root
@@ -143,3 +152,27 @@ function fly(gsap, root) {
 }
 
 export default Preloader
+
+/*
+ * The loader's markup, written into the page's HTML so it paints first.
+ * Raw HTML on purpose: Preloader drives it by hand (and removes it), so
+ * React must not own its insides. The little script notes when it
+ * painted, so the end of the drawing can be timed (DRAWN_AT_S).
+ */
+export function BootMarkup() {
+  const name = useContent(NAME.en, NAME.ar)
+  const html = [
+    '<script>window.__bootT = performance.now()</script>',
+    '<div id="boot" class="preloader" role="status" aria-label="Loading">',
+    '<div class="preloader__glow" aria-hidden="true"><div class="preloader__halo"></div></div>',
+    '<div class="preloader__mark" aria-hidden="true">',
+    `<svg class="preloader__logo" viewBox="${LOGO_VIEWBOX}">`,
+    `<path d="${LOGO_PATH}" pathLength="1" fill="${LOGO_FILL}" fill-rule="evenodd" stroke="#cfb497" stroke-width="12" />`,
+    '</svg></div>',
+    '<div class="preloader__meta">',
+    `<p class="preloader__name">${name}</p>`,
+    '<div class="preloader__bar" aria-hidden="true"><span style="transform: scaleX(0.04)"></span></div>',
+    '</div></div>',
+  ].join('')
+  return <div className="boot-host" dangerouslySetInnerHTML={{ __html: html }} />
+}

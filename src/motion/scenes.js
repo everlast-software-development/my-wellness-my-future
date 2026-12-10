@@ -1,4 +1,4 @@
-import { MQ, ScrollTrigger, blurWords, gsap } from './core.js'
+import { MQ, PHONE, ScrollTrigger, blurWords, gsap } from './core.js'
 
 /*
  * Scroll scenes for the light chapters (after the hero shrinks):
@@ -24,33 +24,36 @@ export function sceneMotion() {
     /* ---------- blur reveals + rises ---------- */
     gsap.utils.toArray('[data-blur-words]').forEach((el) => {
       // the Promise cards pin with their section: their lines sharpen as
-      // the section arrives, so they're all clear by the time it pins
+      // the section arrives, so they're clear by the time it pins
       const inPin = d && promise?.contains(el)
-      const r = blurWords(el, inPin ? { trigger: promise, start: 'top 75%', end: 'top 5%' } : undefined)
+      const r = blurWords(el, inPin ? { trigger: promise, start: 'top 60%' } : undefined)
       if (r) cleanups.push(() => r.split.revert())
     })
 
+    // phones: earlier and quicker (core.js, PHONE)
+    const rise = d ? { start: 'top 88%', duration: 1.1, y: 26, stagger: 0.12 } : PHONE
+
     gsap.utils.toArray('[data-rise]').forEach((el) => {
       gsap.from(el, {
-        y: 26,
+        y: rise.y,
         opacity: 0,
-        duration: 1.1,
+        duration: rise.duration,
         ease: 'cinema',
         clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        scrollTrigger: { trigger: el, start: rise.start, once: true },
       })
     })
 
     // groups whose children rise one after another
     gsap.utils.toArray('[data-rise-stagger]').forEach((el) => {
       gsap.from(el.children, {
-        y: 30,
+        y: d ? 30 : rise.y,
         opacity: 0,
-        duration: 1.1,
+        duration: rise.duration,
         ease: 'cinema',
-        stagger: 0.12,
+        stagger: rise.stagger,
         clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        scrollTrigger: { trigger: el, start: rise.start, once: true },
       })
     })
 
@@ -78,88 +81,72 @@ export function sceneMotion() {
     gsap.utils.toArray('.services__card').forEach((card, i) => {
       const photo = card.querySelector('.services__photo')
       gsap
-        .timeline({ scrollTrigger: { trigger: card, start: 'top 90%', once: true }, delay: d ? (i % 2) * 0.12 : 0 })
+        .timeline({ scrollTrigger: { trigger: card, start: d ? 'top 90%' : PHONE.start, once: true }, delay: d ? (i % 2) * 0.12 : 0 })
         .fromTo(
           card,
-          { y: d ? 70 : 40, opacity: 0, clipPath: 'inset(14% 0% 0% 0% round 24px)' },
-          { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 24px)', duration: 1.3, ease: 'cinema', clearProps: 'transform,opacity,clipPath' },
+          { y: d ? 70 : 24, opacity: 0, clipPath: 'inset(14% 0% 0% 0% round 24px)' },
+          { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 24px)', duration: d ? 1.3 : 0.8, ease: 'cinema', clearProps: 'transform,opacity,clipPath' },
         )
-        .from(photo, { scale: 1.3, duration: 1.8, ease: 'cinema', clearProps: 'transform' }, 0)
+        .from(photo, { scale: d ? 1.3 : 1.12, duration: d ? 1.8 : 1, ease: 'cinema', clearProps: 'transform' }, 0)
     })
 
     /* ---------- Promise: pins, then the photo opens up (desktop) ---------- */
     if (promise && d) {
-      const tl = gsap
+      // which way is "outward" for a card: towards the screen edge it sits
+      // nearest (so it follows the layout in Arabic too)
+      const out = (el) => {
+        const r = el.getBoundingClientRect()
+        return r.left + r.width / 2 < window.innerWidth / 2 ? -1 : 1
+      }
+      const vw = (n) => (i, el) => out(el) * window.innerWidth * (n / 100)
+
+      /*
+       * Scrolling changes something from the first step, but the words
+       * leave last (no snapping: it stays wherever you stop):
+       *   1. the photo grows (mostly taller) and the cards ease outward,
+       *      still fully readable
+       *   2. the cards slide on off the edges and fade; the photo takes
+       *      the space they leave, up to full screen
+       *   3. the closing line appears, then a short hold
+       *
+       * The woman stands right of centre in the photo: while it's a card
+       * the photo is slid left (xPercent) so she sits inside it, and the
+       * cut-out is shifted right by the same amount, so the card itself
+       * stays centred. Both return to 0 as it opens.
+       */
+      gsap
         .timeline({
           defaults: { ease: 'none' },
           scrollTrigger: {
             trigger: promise,
             start: 'top top',
-            end: '+=180%',
+            end: '+=220%',
             pin: true,
-            scrub: 0.6,
+            // follows the scroll directly: Lenis already smooths it, and
+            // a second delay on top made the photo drag behind the hand
+            scrub: true,
             invalidateOnRefresh: true,
           },
         })
-        // resting points (the section settles on these, see below)
-        .addLabel('card')
-        // hold on the card + panels for a beat
-        .to({}, { duration: 0.35 })
-        // the photo opens to full screen and the cards clear as it grows,
-        // then the line appears
-        .to('.promise__panel', { opacity: 0, y: -24, duration: 0.4, stagger: 0.05 })
+        // 1. card 36% from each side → 30%, nearly full height
         .fromTo(
           '.promise__photo',
-          // the woman stands right of centre in the photo: while it's a
-          // card the photo is slid left 19% so she sits inside it, and the
-          // cut-out is shifted right by the same amount so the card itself
-          // stays centred (36% from each edge). Both ease back together.
           { clipPath: 'inset(9% 17% 9% 55% round 22px)', xPercent: -19 },
-          { clipPath: 'inset(0% 0% 0% 0% round 0px)', xPercent: 0, duration: 0.7, ease: 'power2.inOut' },
-          '<', // starts with the cards (labels are resting points, so no label)
+          { clipPath: 'inset(3% 18% 3% 42% round 18px)', xPercent: -12, duration: 0.45 },
         )
+        .fromTo('.promise__panel', { x: 0 }, { x: vw(5), duration: 0.45 }, '<')
+        // 2. the cards go off the edges, fading only in the last stretch
+        // (autoAlpha hides them once faded: a see-through card still
+        // re-blurs what's behind it every frame)
+        .addLabel('open')
+        .to('.promise__photo', { clipPath: 'inset(0% 0% 0% 0% round 0px)', xPercent: 0, duration: 0.45 }, 'open')
+        .to('.promise__panel', { x: vw(30), duration: 0.45, ease: 'power1.in' }, 'open')
+        .to('.promise__panel', { autoAlpha: 0, duration: 0.2 }, 'open+=0.25')
+        // 3.
         .to('.promise__closing', { opacity: 1, duration: 0.25 })
         .fromTo('.promise__closing em', { opacity: 0.2, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2 })
         // hold the full-screen photo before the page moves on
         .to({}, { duration: 0.4 })
-        .addLabel('open')
-
-      /*
-       * Never rest half-open: when scrolling pauses inside the pin, glide
-       * on to the end you were heading for (or the nearest). Done through
-       * Lenis — GSAP's own snap fights the smooth scroll.
-       */
-      const lenis = window.__lenis
-      if (lenis) {
-        const st = tl.scrollTrigger
-        const stops = Object.values(tl.labels)
-          .map((t) => t / tl.duration())
-          .sort((a, b) => a - b)
-        let dir = 1
-        let timer = 0
-        const settle = () => {
-          if (!st.isActive) return
-          const p = st.progress
-          if (stops.some((s) => Math.abs(s - p) < 0.004)) return // already resting
-          const ahead = dir > 0 ? stops.find((s) => s > p) : [...stops].reverse().find((s) => s < p)
-          const nearest = stops.reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a))
-          const stop = ahead ?? nearest
-          lenis.scrollTo(st.start + stop * (st.end - st.start), {
-            duration: 0.9,
-            easing: (t) => 1 - Math.pow(1 - t, 3),
-          })
-        }
-        const onScroll = (e) => {
-          if (e.direction) dir = e.direction
-          clearTimeout(timer)
-          timer = setTimeout(settle, 160)
-        }
-        lenis.on('scroll', onScroll)
-        cleanups.push(() => {
-          clearTimeout(timer)
-          lenis.off('scroll', onScroll)
-        })
-      }
 
       cleanups.push(() => {
         gsap.set(['.promise__panel', '.promise__photo', '.promise__closing'], { clearProps: 'all' })

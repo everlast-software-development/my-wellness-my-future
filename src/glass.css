@@ -1,7 +1,6 @@
 /* =========================================================
-   Glass on the dark surfaces (the footer's join form).
-   The light pages use their own frosted panels (light.css,
-   Approach.css). Loaded after the section styles in App.jsx.
+   Glass tokens for dark surfaces. The light pages use their own
+   frosted panels (light.css, Approach.css).
    ========================================================= */
 
 :root {
@@ -12,16 +11,4 @@
   --glass-blur: blur(20px) saturate(150%);
 }
 
-.footer__form {
-  background: var(--glass-fill);
-  border: 1px solid var(--glass-line);
-  box-shadow: var(--glass-hi), var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-}
 
-@supports not (backdrop-filter: blur(1px)) {
-  .footer__form {
-    background: rgb(34 49 74 / 0.92);
-  }
-}

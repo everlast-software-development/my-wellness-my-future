@@ -78,7 +78,7 @@
   .plans__price { margin-block: clamp(8px, 1.5vh, 22px); padding-top: clamp(8px, 1.5vh, 22px); }
   .plans__amount { font-size: clamp(2rem, 4.8vh, 3.6rem); }
   .plans__cta { height: clamp(40px, 5vh, 54px); }
-  .plans__cta-icon { width: clamp(32px, 4vh, 44px); height: clamp(32px, 4vh, 44px); }
+  .plans__cta .pill__dot { width: clamp(32px, 4vh, 44px); height: clamp(32px, 4vh, 44px); }
   .plans__secure { margin-top: 0.6vh; font-size: 0.78rem; }
   .plans__benefits-title { margin: clamp(8px, 1.6vh, 26px) 0 clamp(4px, 1vh, 14px); }
   .plans__benefits { gap: clamp(3px, 0.8vh, 12px); }

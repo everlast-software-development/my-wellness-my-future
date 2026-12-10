@@ -1,7 +1,32 @@
+'use client'
+
 import { useEffect, useId, useRef, useState } from 'react'
-import { ArrowRight, Plus } from 'lucide-react'
-import { FAQS } from './faqContent.js'
+import { MessagesSquare, Phone, Plus } from 'lucide-react'
+import Pill from '../ui/Pill.jsx'
+import { useContent, useLocalePath } from '../../i18n/LangProvider.jsx'
+import { PATHS } from '../../site/paths.js'
+import { useFaqContent } from './faqContent.js'
+import { useFooterContent } from '../Footer/footerContent.js'
 import './Faq.css'
+
+const COPY = {
+  en: {
+    eyebrow: 'FAQs',
+    title: ['Everything you need to know ', 'before starting your journey'],
+    contactTitle: 'Still have questions?',
+    contactText: 'Our team is happy to help you find the right program.',
+    contact: 'Contact us',
+    call: 'Call',
+  },
+  ar: {
+    eyebrow: 'الأسئلة الشائعة',
+    title: ['كل ما تحتاج إلى معرفته ', 'قبل أن تبدأ رحلتك'],
+    contactTitle: 'ما زالت لديك أسئلة؟',
+    contactText: 'يسعد فريقنا مساعدتك في اختيار البرنامج المناسب لك.',
+    contact: 'تواصل معنا',
+    call: 'اتصل',
+  },
+}
 
 /*
  * FAQs — the photo fills the section behind a navy tint.
@@ -10,6 +35,10 @@ import './Faq.css'
  * starts open), answers slide open smoothly.
  */
 function Faq() {
+  const T = useContent(COPY.en, COPY.ar)
+  const to = useLocalePath()
+  const { CONTACT } = useFooterContent()
+  const { FAQS } = useFaqContent()
   const [open, setOpen] = useState(0)
   const baseId = useId()
   const listRef = useRef(null)
@@ -60,25 +89,30 @@ function Faq() {
 
       <div className="faq__inner">
         <div className="faq__intro">
-          <p className="faq__eyebrow">
-            <span aria-hidden="true" />
-            FAQs
-          </p>
+          <p className="eyebrow">{T.eyebrow}</p>
           <h2 className="faq__title" id="faq-title">
-            Everything you need to know <em>before starting your journey</em>
+            {T.title[0]}
+            <em>{T.title[1]}</em>
           </h2>
 
+          {/* the one navy card here: someone to talk to */}
           <div className="faq__contact">
-            <p className="faq__contact-title">Need more questions?</p>
-            <p className="faq__contact-text">
-              Our team is happy to help you find the right program.
-            </p>
-            <a href="#contact" className="faq__contact-button">
-              Contact us
-              <span className="faq__contact-icon" aria-hidden="true">
-                <ArrowRight size={18} strokeWidth={1.75} />
-              </span>
-            </a>
+            <span className="faq__contact-icon" aria-hidden="true">
+              <MessagesSquare size={22} strokeWidth={1.5} />
+            </span>
+            <p className="faq__contact-title">{T.contactTitle}</p>
+            <p className="faq__contact-text">{T.contactText}</p>
+            <div className="faq__contact-actions">
+              <Pill variant="light" href={to(PATHS.contact)} className="faq__contact-button">
+                {T.contact}
+              </Pill>
+              <a className="leaf-link faq__call" href={CONTACT.phoneHref}>
+                <Phone size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>
+                  {T.call} <bdi dir="ltr">{CONTACT.phone}</bdi>
+                </span>
+              </a>
+            </div>
           </div>
         </div>
 

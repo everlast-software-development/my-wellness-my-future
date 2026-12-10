@@ -1,6 +1,14 @@
-import { ArrowRight } from 'lucide-react'
-import { MISSION, PROMISE, VISION, withItalics } from './approachContent.jsx'
+'use client'
+
+import Pill from '../ui/Pill.jsx'
+import { useApproachContent, withItalics } from './approachContent.jsx'
+import { useContent } from '../../i18n/LangProvider.jsx'
 import './Approach.css'
+
+const COPY = {
+  en: { consult: 'Book a consultation' },
+  ar: { consult: 'احجز استشارة' },
+}
 
 /*
  * "Our promise" after "How we care": a tall photo with three floating
@@ -11,11 +19,11 @@ import './Approach.css'
  */
 
 function Consult() {
+  const T = useContent(COPY.en, COPY.ar)
   return (
-    <a href="#contact" className="consult">
-      Book a consultation
-      <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
-    </a>
+    <Pill href="#contact" variant="ghost" className="consult">
+      {T.consult}
+    </Pill>
   )
 }
 
@@ -34,6 +42,7 @@ function PromiseCard({ variant, eyebrow, title, id, children }) {
 }
 
 function Approach() {
+  const { MISSION, VISION, PROMISE } = useApproachContent()
   return (
     <section className="promise" id="promise" aria-labelledby="promise-title">
       <div className="promise__stage">

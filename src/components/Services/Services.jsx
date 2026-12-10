@@ -1,6 +1,25 @@
+'use client'
+
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import { SERVICES } from './servicesContent.js'
+import { useServicesContent } from './servicesContent.js'
+import { useContent, useLocalePath } from '../../i18n/LangProvider.jsx'
+import { PATHS } from '../../site/paths.js'
 import './Services.css'
+
+const COPY = {
+  en: {
+    eyebrow: 'Our services',
+    title: ['How we ', 'care.'],
+    all: 'View all services',
+    more: 'Learn more',
+  },
+  ar: {
+    eyebrow: 'خدماتنا',
+    title: ['كيف ', 'نهتم بك.'],
+    all: 'عرض جميع الخدمات',
+    more: 'اعرف المزيد',
+  },
+}
 
 /*
  * "How we care" — 12-column grid with alternating 5/7 and 7/5 card
@@ -10,20 +29,24 @@ import './Services.css'
  * the cards rise in (motion/scenes.js).
  */
 function Services() {
+  const T = useContent(COPY.en, COPY.ar)
+  const { SERVICES } = useServicesContent()
+  const to = useLocalePath()
   return (
     <section className="services" id="services" aria-labelledby="services-title">
       <div className="services__inner">
         <header className="services__head">
           <div>
             <p className="eyebrow" data-rise>
-              Our services
+              {T.eyebrow}
             </p>
             <h2 className="services__title" id="services-title" data-blur-words>
-              How we <em>care.</em>
+              {T.title[0]}
+              <em>{T.title[1]}</em>
             </h2>
           </div>
-          <a href="#contact" className="services__all" data-rise>
-            View all services
+          <a href={to(PATHS.programs)} className="services__all" data-rise>
+            {T.all}
             <span className="services__all-icon" aria-hidden="true">
               <ArrowRight size={18} strokeWidth={1.75} />
             </span>
@@ -32,7 +55,7 @@ function Services() {
 
         <div className="services__grid">
           {SERVICES.map((s) => (
-            <a key={s.id} href="#contact" className="services__card">
+            <a key={s.id} href={`${to(PATHS.programs)}#${s.id}`} className="services__card">
               <img
                 className="services__photo"
                 src={s.image}
@@ -54,7 +77,7 @@ function Services() {
                 <h3 className="services__card-title">{s.title}</h3>
                 <p className="services__card-text">{s.text}</p>
                 <span className="services__more">
-                  Learn more
+                  {T.more}
                   <span className="services__more-icon" aria-hidden="true">
                     <ArrowUpRight size={15} strokeWidth={1.75} />
                   </span>

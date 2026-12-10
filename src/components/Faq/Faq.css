@@ -33,6 +33,12 @@
     linear-gradient(0deg, rgb(19 28 43 / 0.5), transparent 40%);
 }
 
+html[dir='rtl'] .faq__tint {
+  background:
+    linear-gradient(270deg, rgb(19 28 43 / 0.92) 0%, rgb(34 49 74 / 0.78) 45%, rgb(34 49 74 / 0.55) 100%),
+    linear-gradient(0deg, rgb(19 28 43 / 0.5), transparent 40%);
+}
+
 .faq__inner {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
@@ -48,23 +54,6 @@
 .faq__intro {
   position: sticky;
   top: 110px;
-}
-
-.faq__eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 clamp(12px, 2vh, 20px);
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--color-sky);
-}
-
-.faq__eyebrow span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-sky);
 }
 
 .faq__title {
@@ -83,59 +72,89 @@
 
 .faq__contact {
   margin-top: clamp(32px, 6vh, 56px);
-  padding-top: clamp(24px, 4vh, 32px);
-  border-top: 1px solid rgb(255 255 255 / 0.16);
 }
 
-.faq__contact-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2vw, 1.9rem);
-  font-weight: 500;
+/*
+ * "Still have questions?" — the one navy card on this light page (as the
+ * featured plan is in Membership): a chat mark, the question, a line of
+ * reassurance, and two ways to reach a person. A faint sand glow sits in
+ * its corner. `.faq .faq__contact…`: light.css (loaded later) recolours
+ * this block for cream pages; the card keeps its own colours.
+ */
+.faq .faq__contact {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(26px, 3vw, 36px);
+  border: 0;
+  border-radius: 24px;
+  color: #f4efe8;
+  background: var(--ink);
+  box-shadow: 0 26px 50px -18px rgb(19 28 43 / 0.45);
 }
 
-.faq__contact-text {
-  margin: 6px 0 20px;
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: rgb(236 229 219 / 0.72);
-}
-
-/* same single-pill style as the other buttons on the site */
-.faq__contact-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  height: 52px;
-  padding: 0 5px 0 24px;
-  border-radius: 999px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--color-deep);
-  background: #fff;
-  transition: background 0.3s ease;
+.faq .faq__contact::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -40%;
+  inset-inline-end: -25%;
+  z-index: -1;
+  width: 75%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(207 180 151 / 0.28), transparent 65%);
+  pointer-events: none;
 }
 
 .faq__contact-icon {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 18px;
+  border: 1px solid rgb(207 180 151 / 0.5);
   border-radius: 50%;
-  color: #fff;
-  background: var(--color-blue);
+  color: #e6d3bc;
 }
 
-.faq__contact-icon svg {
-  transition: transform 0.35s var(--ease-out);
+.faq__contact-title {
+  margin: 0;
+  font-family: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
+  font-size: clamp(1.8rem, 2.4vw, 2.3rem);
+  font-weight: 400;
+  line-height: 1.1;
 }
 
-.faq__contact-button:hover {
-  background: var(--color-cloud);
+.faq .faq__contact .faq__contact-text {
+  margin: 10px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgb(244 239 232 / 0.75);
 }
 
-.faq__contact-button:hover .faq__contact-icon svg {
-  transform: translateX(3px);
+.faq__contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 26px;
+  margin-top: 24px;
+}
+
+/* the shared .pill (components/ui/actions.css), light on the navy card */
+.faq__contact-button {
+  margin: 0;
+}
+
+.faq__call {
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #f4efe8;
+}
+
+.faq__call svg {
+  flex: none;
+  color: #e6d3bc;
 }
 
 /* ---------- Accordion: frosted glass ---------- */
@@ -181,7 +200,7 @@
   border: 0;
   border-radius: 20px;
   font: inherit;
-  text-align: left;
+  text-align: start;
   color: inherit;
   background: none;
   cursor: pointer;
@@ -252,7 +271,8 @@
 .faq__a p {
   margin: 0;
   /* lines up with the question text, past the number */
-  padding: 0 clamp(18px, 2vw, 28px) clamp(20px, 2.2vw, 26px) calc(clamp(18px, 2vw, 28px) + 1.4rem + clamp(12px, 1.6vw, 20px));
+  padding-block: 0 clamp(20px, 2.2vw, 26px);
+  padding-inline: calc(clamp(18px, 2vw, 28px) + 1.4rem + clamp(12px, 1.6vw, 20px)) clamp(18px, 2vw, 28px);
   font-size: 0.98rem;
   line-height: 1.75;
   color: rgb(236 229 219 / 0.8);
@@ -275,6 +295,22 @@
   .faq__intro { display: contents; }
   .faq__list { margin-top: 32px; }
   .faq__contact { order: 1; }
+
+  /* centred, like the sections above: the label with a hairline each side
+     (as .eyebrow--center), the heading, and the contact prompt */
+  .faq .eyebrow { justify-content: center; }
+  .faq .eyebrow::before {
+    content: '';
+    flex: none;
+    width: clamp(56px, 10vw, 200px);
+    height: 1px;
+    background: currentColor;
+    opacity: 0.5;
+  }
+  .faq__title { text-align: center; }
+  .faq .faq__contact { text-align: center; }
+  .faq__contact-icon { margin-inline: auto; }
+  .faq__contact-actions { flex-direction: column; }
   .faq__tint {
     background: linear-gradient(180deg, rgb(19 28 43 / 0.88), rgb(34 49 74 / 0.78));
   }

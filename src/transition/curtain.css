@@ -1,0 +1,99 @@
+/*
+ * Page transition curtain (written into every page's <head> by
+ * src/site/RootLayout.jsx, so it paints before any JavaScript).
+ * A navy panel with the logo: it rises over the page when you follow a
+ * link to another page, and lifts off the new page once it's ready.
+ * Only `transform` / `opacity` animate (compositor-only, no layout).
+ * Literal colours: the site's CSS variables may not be loaded yet.
+ */
+#curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: #131c2b;
+  transform: translate3d(0, 101%, 0);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#curtain .curtain__mark {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+}
+
+#curtain svg {
+  width: 64px;
+  height: 64px;
+}
+
+#curtain .curtain__rule {
+  width: 120px;
+  height: 1px;
+  background: rgb(207 180 151 / 0.6);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* leaving: the panel rises from the bottom, then the mark appears */
+html.curtain-leave #curtain {
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.6s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+html.curtain-leave #curtain .curtain__mark {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.4s ease 0.3s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+}
+
+html.curtain-leave #curtain .curtain__rule {
+  transform: scaleX(1);
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.35s;
+}
+
+/* arriving: the new page starts covered (no transition)... */
+html.curtain-in #curtain {
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+
+html.curtain-in #curtain .curtain__mark {
+  opacity: 1;
+  transform: none;
+}
+
+html.curtain-in #curtain .curtain__rule {
+  transform: scaleX(1);
+}
+
+/* ...and the panel lifts off upwards once it's ready */
+html.curtain-in.curtain-out #curtain {
+  transform: translate3d(0, -101%, 0);
+  transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+html.curtain-in.curtain-out #curtain .curtain__mark {
+  opacity: 0;
+  transform: translate3d(0, -24px, 0);
+  transition: opacity 0.3s ease, transform 0.5s ease;
+}
+
+/* the intro loader only plays on the first page of a visit */
+html.no-intro #boot {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.curtain-leave #curtain,
+  html.curtain-in.curtain-out #curtain {
+    transition-duration: 0.01ms;
+  }
+}

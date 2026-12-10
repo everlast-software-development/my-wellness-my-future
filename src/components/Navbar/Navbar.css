@@ -1,6 +1,6 @@
 /* =========================================================
-   Navbar — editorial: serif brand on the left; plain links,
-   a hairline divider and a round arrow button on the right.
+   Navbar — editorial: the logo on the left; plain links and the
+   other language on the right; frosted glass once you scroll.
    ========================================================= */
 
 .nav {
@@ -8,16 +8,22 @@
      motion/hero.js + background.js) */
   --nav-fg: #f4efe8;
   --nav-soft: rgb(236 229 219 / 0.72);
-  --nav-line: rgb(236 229 219 / 0.3);
   --nav-ring: rgb(236 229 219 / 0.55);
   --nav-bar: linear-gradient(180deg, rgb(19 28 43 / 0.72), rgb(19 28 43 / 0.45));
+  /* the lighter glass at the very top (before any scroll) */
+  --nav-glass: linear-gradient(180deg, rgb(19 28 43 / 0.32), rgb(19 28 43 / 0.12));
+  /* the phone menu's panel and its current link: follow the page, like
+     the links' own colour does (navy over dark, cream over light) */
+  --nav-menu: rgb(19 28 43 / 0.88);
+  --nav-menu-current: #cfb497;
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
   display: flex;
   align-items: center;
   gap: clamp(20px, 2.6vw, 40px);
-  padding: clamp(22px, 4vh, 40px) clamp(20px, 6.5vw, 96px); /* matches the hero's text edge */
+  /* a slim bar from the start (~80px), a touch slimmer once scrolled */
+  padding: clamp(12px, 2vh, 20px) clamp(20px, 6.5vw, 96px); /* inline: matches the hero's text edge */
   transition: padding 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -29,10 +35,23 @@
   z-index: -1;
   background: var(--nav-bar);
   box-shadow: inset 0 -1px 0 rgb(207 180 151 / 0.14);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
   opacity: 0;
   transform: translateY(-100%);
   transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* at the very top: a faint tint only, no blur (a blur over the moving hero
+   cost scroll smoothness); the frosted bar comes in once you scroll. It
+   steps aside when the full bar is in */
+.nav::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--nav-glass);
+  transition: opacity 0.5s ease;
 }
 
 .nav--scrolled {
@@ -44,13 +63,17 @@
   transform: none;
 }
 
+.nav--scrolled::after {
+  opacity: 0;
+}
+
 /* ---------- Brand ---------- */
 
 .nav__brand {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 
 /* 40px: the intro logo flies to exactly this spot (Preloader.jsx) */
@@ -65,23 +88,12 @@
   transition: background 0.5s ease, filter 0.5s ease;
 }
 
-.nav__name {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.32rem;
-  font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: 0.005em;
-  color: var(--nav-fg);
-  white-space: nowrap;
-  transition: color 0.5s ease;
-}
-
 /* ---------- Links ---------- */
 
 .nav__links {
   position: relative;
   display: flex;
-  gap: clamp(22px, 2.8vw, 44px);
+  gap: clamp(16px, 1.9vw, 32px);
 }
 
 .nav__link {
@@ -102,6 +114,21 @@
   color: var(--nav-fg);
 }
 
+/* the shared leaf hover (components/ui/actions.css), in sand like the
+   active line; the current link keeps still so it stays on its line */
+.nav__link.leaf-link {
+  --leaf: #cfb497;
+  transition: color 0.4s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav__link.leaf-link[aria-current]:hover {
+  transform: none;
+}
+
+html[data-page='light'] .nav__link.leaf-link {
+  --leaf: #9c7c5b; /* sand dark enough to see on cream */
+}
+
 /* the active indicator: a thin sand line that slides between links */
 .nav__pill {
   position: absolute;
@@ -116,15 +143,32 @@
     opacity 0.3s ease;
 }
 
-/* ---------- Divider + round arrow button ---------- */
+/* ---------- Language switch ---------- */
 
-.nav__divider {
-  width: 1px;
-  height: 26px;
-  background: var(--nav-line);
+/* the other language's name, in its own script */
+.nav__lang {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--nav-soft);
+  background: none;
+  cursor: pointer;
+  transition: color 0.3s ease;
 }
 
-.nav__cta,
+.nav__lang:hover,
+.nav__lang:focus-visible {
+  color: var(--nav-fg);
+}
+
+/* ---------- Round menu button (phones and tablets) ---------- */
+
 .nav__toggle {
   display: inline-grid;
   place-items: center;
@@ -138,27 +182,16 @@
   transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 
-.nav__cta svg {
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.nav__cta:hover {
-  border-color: #cfb497;
-  background: rgb(207 180 151 / 0.14);
-}
-
-.nav__cta:hover svg {
-  transform: translateX(3px);
-}
-
 /* ---------- Light pages ---------- */
 
 html[data-page='light'] .nav {
   --nav-fg: #1f2c40;
   --nav-soft: rgb(31 44 64 / 0.68);
-  --nav-line: rgb(31 44 64 / 0.22);
   --nav-ring: rgb(31 44 64 / 0.35);
   --nav-bar: linear-gradient(180deg, rgb(var(--night) / 0.85), rgb(var(--night) / 0.6));
+  --nav-glass: linear-gradient(180deg, rgb(var(--night) / 0.5), rgb(var(--night) / 0.25));
+  --nav-menu: rgb(var(--night) / 0.94);
+  --nav-menu-current: #9c7c5b;
 }
 
 html[data-page='light'] .nav__logo {
@@ -169,12 +202,6 @@ html[data-page='light'] .nav__pill {
   background: linear-gradient(90deg, transparent, #9c7c5b 25%, #9c7c5b 75%, transparent);
 }
 
-html[data-page='light'] .nav__cta:hover {
-  border-color: #1f2c40;
-  color: #f7f3ec;
-  background: #1f2c40;
-}
-
 /* ---------- Mobile ---------- */
 
 .nav__toggle {
@@ -182,12 +209,8 @@ html[data-page='light'] .nav__cta:hover {
   cursor: pointer;
 }
 
-@media (max-width: 1100px) {
-  .nav__cta,
-  .nav__divider {
-    display: none;
-  }
-
+/* ten links need about 1280px across: below that, the menu button */
+@media (max-width: 1279px) {
   .nav__toggle {
     display: inline-grid;
   }
@@ -205,8 +228,9 @@ html[data-page='light'] .nav__cta:hover {
     gap: 2px;
     padding: 14px 20px;
     border-radius: 20px;
-    background: rgb(19 28 43 / 0.88);
+    background: var(--nav-menu);
     box-shadow: var(--glass-edge), var(--glass-glow);
+    -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
     opacity: 0;
     visibility: hidden;
@@ -226,12 +250,7 @@ html[data-page='light'] .nav__cta:hover {
   }
 
   .nav__link[aria-current] {
-    color: #cfb497;
+    color: var(--nav-menu-current);
   }
 }
 
-@media (max-width: 420px) {
-  .nav__name {
-    font-size: 1.15rem;
-  }
-}

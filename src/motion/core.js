@@ -2,6 +2,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
 import { CustomEase } from 'gsap/CustomEase'
+import { MQ } from './mq.js'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase)
 
@@ -17,11 +18,15 @@ CustomEase.create('lift', '0.33, 1, 0.68, 1')
 
 export const DUR = { xs: 0.4, s: 0.7, m: 1, l: 1.4, xl: 2.2 }
 
-// media-query conditions shared by every module
-export const MQ = {
-  desktop: '(min-width: 900px) and (prefers-reduced-motion: no-preference)',
-  mobile: '(max-width: 899px) and (prefers-reduced-motion: no-preference)',
-}
+export { MQ }
+
+/*
+ * Phones: reveals start as soon as something is just inside the screen
+ * and finish quickly. A phone shows little at a time, so on desktop
+ * timings a block could sit half on screen and still empty.
+ */
+export const onPhone = () => window.matchMedia(MQ.mobile).matches
+export const PHONE = { start: 'top 96%', duration: 0.7, y: 18, stagger: 0.06 }
 
 /*
  * Masked line-by-line heading reveal.
@@ -69,13 +74,18 @@ export function revealHeading(el, { start = 'top 82%', delay = 0, stagger = 0.11
 }
 
 /*
- * Word-by-word blur reveal, tied to the scroll position: each word starts
- * faint and out of focus and sharpens in turn as the heading moves up the
- * screen (scrolling back reverses it). Italic <em> words split too.
+ * Word-by-word blur reveal: once the heading reaches `start`, each word
+ * sharpens in turn from faint and out of focus, and plays to the end
+ * (it isn't tied to the scroll, so it never stops half-blurred). Italic
+ * <em> words split too.
  */
-export function blurWords(el, { trigger = el, start = 'top 85%', end = 'top 40%', scrub = 0.4 } = {}) {
+export function blurWords(el, { trigger = el, start = 'top 85%' } = {}) {
   if (!el) return null
+  const phone = onPhone()
+  if (phone) start = PHONE.start
   const split = SplitText.create(el, { type: 'words', wordsClass: 'blur-word' })
+  // plays through once when it's reached (not tied to the scroll position,
+  // so a heading is never left half-blurred)
   const tween = gsap.fromTo(
     split.words,
     { opacity: 0.06, filter: 'blur(10px)', yPercent: 14 },
@@ -83,9 +93,13 @@ export function blurWords(el, { trigger = el, start = 'top 85%', end = 'top 40%'
       opacity: 1,
       filter: 'blur(0px)',
       yPercent: 0,
-      ease: 'none',
-      stagger: 0.15,
-      scrollTrigger: { trigger, start, end, scrub },
+      duration: phone ? 0.8 : 1.1,
+      ease: 'cinema',
+      // phones: all the words within 0.35s, however long the text (word by
+      // word, a long card took ~2s and sat half-empty on screen)
+      stagger: phone ? { amount: 0.35 } : 0.07,
+      clearProps: 'filter',
+      scrollTrigger: { trigger, start, once: true },
     },
   )
   return { split, tween }
@@ -95,6 +109,13 @@ export function blurWords(el, { trigger = el, start = 'top 85%', end = 'top 40%'
 export function riseIn(targets, { trigger, start = 'top 80%', y = 40, stagger = 0.08, duration = DUR.m, delay = 0, ...rest } = {}) {
   const els = gsap.utils.toArray(targets)
   if (!els.length) return null
+  if (onPhone()) {
+    start = PHONE.start
+    duration = PHONE.duration
+    y = PHONE.y
+    stagger = PHONE.stagger
+    delay = 0
+  }
   return gsap.from(els, {
     y,
     opacity: 0,
