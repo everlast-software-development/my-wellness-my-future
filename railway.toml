@@ -1,0 +1,24 @@
+# Railway: how to build and run the site (read from the repository on
+# every deploy).
+#
+# One service, full stack: the Dockerfile builds the static site (Next.js →
+# out/) and the forms backend (server/, Node + Nodemailer). The container
+# runs both (start.sh): Caddy on Railway's $PORT serves the site and passes
+# /api/* to the backend on port 3001 inside the container.
+#
+# Settings (SMTP, Turnstile keys): the service's Variables, see
+# server/.env.example. PORT is set by Railway; NODE_ENV by the Dockerfile.
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+# /api/health goes through Caddy to the backend, so it checks both halves.
+# A new deploy only takes traffic once it answers; if the backend never
+# starts, the deploy fails instead of going live broken.
+healthcheckPath = "/api/health"
+healthcheckTimeout = 120
+# start.sh stops the container if either process dies: bring it back
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10

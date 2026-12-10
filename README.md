@@ -60,7 +60,7 @@ It checks every field again, drops spam bots (a hidden field only bots fill in),
 
 ## Deploy
 
-Railway builds the `Dockerfile`. It builds the site, then runs two processes in one container (`start.sh`):
+Railway builds the `Dockerfile` (settings in `railway.toml`). It builds the site, then runs two processes in one container (`start.sh`):
 
 - **Caddy** serves `out/` with the rules in `Caddyfile`: caching, redirects from old WordPress URLs, and `/api/*` passed on to the backend.
 - **Node** runs `server/index.js` on port 3001, inside the container only.
@@ -72,3 +72,5 @@ On Railway, set the same names as `server/.env` under the service's **Variables*
 - `CLOUDFLARE_TURNSTILE_SITE_KEY`, `CLOUDFLARE_TURNSTILE_SECRET_KEY`
 
 Without them the site still works, but the forms answer with an error. Changing them needs a restart, not a rebuild.
+
+Each deploy is health-checked on `/api/health`, which goes through Caddy to the backend: a deploy only goes live once both are up.
