@@ -3,8 +3,10 @@
 import { useEffect, useImperativeHandle, useRef } from 'react'
 
 /*
- * Cloudflare Turnstile: the "are you human?" check. Usually it passes on
- * its own with no puzzle; the token it hands over goes with the form, and
+ * Cloudflare Turnstile: the "are you human?" check, hidden: it runs in the
+ * background, and the widget only appears in the rare case Cloudflare
+ * needs the visitor to click (appearance: interaction-only). Usually it
+ * passes on its own; the token it hands over goes with the form, and
  * the backend confirms it with Cloudflare (server/index.js).
  *
  * <Turnstile siteKey lang onToken ref /> — ref.current.reset() asks for a
@@ -55,6 +57,8 @@ export default function Turnstile({ siteKey, lang, onToken, ref }) {
           language: lang,
           theme: 'light',
           size: 'flexible',
+          // hidden unless Cloudflare needs the visitor to do something
+          appearance: 'interaction-only',
           callback: (token) => tokenCb.current(token),
           'expired-callback': () => tokenCb.current(''),
           'error-callback': () => tokenCb.current(''),

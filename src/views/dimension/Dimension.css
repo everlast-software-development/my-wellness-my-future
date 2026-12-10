@@ -6,7 +6,7 @@
    ========================================================= */
 
 .dimension-page {
-  --dp-serif: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
+  --dp-serif: 'Cormorant Garamond', 'Cairo', Georgia, serif;
   --dp-green: #6f8c5c;
   --dp-sand: #9c7c5b;
   --dp-line: rgb(31 44 64 / 0.12);

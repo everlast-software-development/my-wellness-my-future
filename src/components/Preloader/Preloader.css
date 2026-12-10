@@ -61,7 +61,7 @@
 .preloader__name {
   position: relative;
   margin: 28px 0 32px;
-  font-family: 'Manrope Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-family: 'Manrope Variable', 'Cairo', system-ui, sans-serif;
   font-size: clamp(1.4rem, 2.2vw, 1.9rem);
   line-height: 1.25; /* fixed so the layout doesn't shift when the font loads */
   font-weight: 500;

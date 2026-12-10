@@ -113,7 +113,7 @@ html[dir='rtl'] .hero__rule {
 
 .hero__title {
   margin: 0 0 clamp(22px, 4vh, 36px);
-  font-family: "Cormorant Garamond", 'Noto Naskh Arabic', Georgia, serif;
+  font-family: "Cormorant Garamond", 'Cairo', Georgia, serif;
   font-size: clamp(3.4rem, 7.6vw, 7.4rem);
   font-weight: 300;
   line-height: 0.98;

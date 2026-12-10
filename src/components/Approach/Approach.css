@@ -12,7 +12,7 @@
 .consult {
   height: 48px;
   padding-inline-start: 22px;
-  font-family: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cairo', Georgia, serif;
   font-size: 1.2rem;
   font-style: italic;
   font-weight: 500;
@@ -34,7 +34,7 @@
 .promise__title,
 .promise__closing {
   margin: 0;
-  font-family: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cairo', Georgia, serif;
   font-weight: 300;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -103,7 +103,7 @@ html[dir='rtl'] .intro__photo {
 
 .intro__title {
   margin: 0;
-  font-family: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cairo', Georgia, serif;
   font-size: clamp(3rem, 6vw, 6.4rem);
   font-weight: 500;
   line-height: 0.98;
@@ -136,7 +136,7 @@ html[dir='rtl'] .intro__photo {
 .intro__text {
   max-width: 28em;
   margin: clamp(22px, 3.6vh, 34px) 0 0;
-  font-family: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cairo', Georgia, serif;
   font-size: clamp(1.2rem, 1.45vw, 1.45rem);
   font-weight: 500;
   line-height: 1.45;

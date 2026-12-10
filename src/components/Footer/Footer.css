@@ -98,7 +98,7 @@
 /* the accent is written in: italic serif, wiped in from the left */
 .footer__word--accent .footer__word-in {
   padding-inline-end: 0.06em;
-  font-family: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Cairo', Georgia, serif;
   font-size: 1.12em;
   font-style: italic;
   font-weight: 500;

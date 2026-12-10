@@ -6,7 +6,7 @@
    ========================================================= */
 
 .categories-page {
-  --cp-serif: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
+  --cp-serif: 'Cormorant Garamond', 'Cairo', Georgia, serif;
   --cp-green: #6f8c5c;
   --cp-sand: #9c7c5b;
   --cp-line: rgb(31 44 64 / 0.12);

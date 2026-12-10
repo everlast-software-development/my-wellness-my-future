@@ -6,7 +6,7 @@
    ========================================================= */
 
 .programs-page {
-  --pp-serif: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
+  --pp-serif: 'Cormorant Garamond', 'Cairo', Georgia, serif;
   --pp-green: #6f8c5c;
   --pp-sand: #9c7c5b;
   --pp-line: rgb(31 44 64 / 0.12);

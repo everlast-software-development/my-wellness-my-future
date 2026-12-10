@@ -29,8 +29,8 @@
   --sky-fade: linear-gradient(90deg, rgb(var(--night)) 28%, rgb(var(--night) / 0.75) 40%, rgb(var(--night) / 0) 60%);
 
   /* Typography */
-  --font-display: 'Manrope Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-  --font-sans: 'Manrope Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-display: 'Manrope Variable', 'Cairo', system-ui, sans-serif;
+  --font-sans: 'Manrope Variable', 'Cairo', system-ui, sans-serif;
 
   /* Glass */
   --glass-bg: rgb(34 49 74 / 0.52);
