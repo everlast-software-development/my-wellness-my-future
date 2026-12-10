@@ -19,7 +19,7 @@ WORKDIR /app
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/out /srv
 COPY --from=api /app/server/node_modules ./server/node_modules
-COPY server/package.json server/index.js ./server/
+COPY server/package.json server/index.js server/emails.js ./server/
 COPY start.sh ./
 ENV NODE_ENV=production
 # SMTP settings come from the service's variables (see server/.env.example)

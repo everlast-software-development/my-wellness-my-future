@@ -21,6 +21,7 @@
 
 import { createServer } from 'node:http'
 import nodemailer from 'nodemailer'
+import { contactMail, joinMail, sender } from './emails.js'
 
 // server/.env, if there is one (production passes real variables instead)
 try {
@@ -50,12 +51,21 @@ const ALLOWED_ORIGINS = env('ALLOWED_ORIGINS', 'http://localhost:3000')
 
 // Cloudflare Turnstile ("are you human?") on the contact form. The site key
 // is public (the page gets it from /api/config); the secret stays here.
-const TURNSTILE_SITE_KEY = env('CLOUDFLARE_TURNSTILE_SITE_KEY')
-const TURNSTILE_SECRET = env('CLOUDFLARE_TURNSTILE_SECRET_KEY')
-if (Boolean(TURNSTILE_SITE_KEY) !== Boolean(TURNSTILE_SECRET)) {
+const REAL_SITE_KEY = env('CLOUDFLARE_TURNSTILE_SITE_KEY')
+const REAL_SECRET = env('CLOUDFLARE_TURNSTILE_SECRET_KEY')
+if (Boolean(REAL_SITE_KEY) !== Boolean(REAL_SECRET)) {
   console.warn('[api] Turnstile needs both CLOUDFLARE_TURNSTILE_SITE_KEY and CLOUDFLARE_TURNSTILE_SECRET_KEY: it is off until both are set.')
 }
-const TURNSTILE = Boolean(TURNSTILE_SITE_KEY && TURNSTILE_SECRET)
+const TURNSTILE = Boolean(REAL_SITE_KEY && REAL_SECRET)
+// Off production (local development), a real key only works if `localhost`
+// is in the widget's hostnames in Cloudflare; otherwise the widget shows
+// "Unable to connect to website" (error 110200). So locally the check uses
+// Cloudflare's official test keys, which always pass on any domain.
+// Production (NODE_ENV=production, set in the Dockerfile) always uses the
+// real keys. TURNSTILE_LOCAL=real tests the real keys locally too.
+const LOCAL_TEST_KEYS = TURNSTILE && process.env.NODE_ENV !== 'production' && env('TURNSTILE_LOCAL') !== 'real'
+const TURNSTILE_SITE_KEY = LOCAL_TEST_KEYS ? '1x00000000000000000000AA' : REAL_SITE_KEY
+const TURNSTILE_SECRET = LOCAL_TEST_KEYS ? '1x0000000000000000000000000000000AA' : REAL_SECRET
 
 const missing = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'MAIL_TO'].filter((k) => !env(k))
 if (missing.length) {
@@ -117,60 +127,6 @@ async function humanCheck(token, ip) {
   }
 }
 
-/* ---------------- emails ---------------- */
-
-const escape = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-// one line in a header: no line breaks (they could add headers)
-const oneLine = (s) => s.replace(/[\r\n]+/g, ' ')
-
-function table(rows) {
-  const tr = rows
-    .filter(([, v]) => v)
-    .map(
-      ([k, v]) =>
-        `<tr><td style="padding:6px 16px 6px 0;color:#6b6f76;vertical-align:top;white-space:nowrap">${escape(k)}</td>` +
-        `<td style="padding:6px 0;color:#1f2c40;white-space:pre-wrap">${escape(v)}</td></tr>`,
-    )
-    .join('')
-  return `<table style="font:15px/1.5 system-ui,sans-serif;border-collapse:collapse">${tr}</table>`
-}
-
-const plain = (rows) =>
-  rows
-    .filter(([, v]) => v)
-    .map(([k, v]) => `${k}: ${v}`)
-    .join('\n')
-
-function contactMail(f, lang) {
-  const rows = [
-    ['Name', `${f.firstName} ${f.lastName}`],
-    ['Email', f.email],
-    ['Phone', f.phone],
-    ['Subject', f.subject],
-    ['Message', f.message],
-    ['Page language', lang === 'ar' ? 'Arabic' : 'English'],
-  ]
-  return {
-    subject: oneLine(`Website contact: ${f.subject || `${f.firstName} ${f.lastName}`}`),
-    replyTo: { name: oneLine(`${f.firstName} ${f.lastName}`), address: f.email },
-    text: plain(rows),
-    html: `<p style="font:15px system-ui,sans-serif;color:#1f2c40">A new message from the website's contact form:</p>${table(rows)}`,
-  }
-}
-
-function joinMail(email, lang) {
-  const rows = [
-    ['Email', email],
-    ['Page language', lang === 'ar' ? 'Arabic' : 'English'],
-  ]
-  return {
-    subject: 'New community signup',
-    replyTo: email,
-    text: `Someone joined from the website footer.\n\n${plain(rows)}`,
-    html: `<p style="font:15px system-ui,sans-serif;color:#1f2c40">Someone joined from the website footer:</p>${table(rows)}`,
-  }
-}
-
 /* ---------------- a few sends per visitor ---------------- */
 
 const WINDOW = 10 * 60 * 1000 // 10 minutes
@@ -229,6 +185,9 @@ function send(res, status, body, headers = {}) {
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost')
+  // with or without a trailing slash (the site's URLs end in one, and the
+  // dev server adds it): /api/contact/ is /api/contact
+  if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, '')
   const origin = req.headers.origin
   const cors = origin && ALLOWED_ORIGINS.includes(origin) ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}
 
@@ -274,7 +233,7 @@ const server = createServer(async (req, res) => {
 
   if (!transport) return send(res, 503, { ok: false, error: 'not_configured' }, cors)
   try {
-    await transport.sendMail({ from: MAIL_FROM, to: MAIL_TO, ...mail })
+    await transport.sendMail({ from: sender(MAIL_FROM), to: MAIL_TO, ...mail })
     console.log(`[api] ${route} sent (${lang})`)
     return send(res, 200, { ok: true }, cors)
   } catch (e) {
@@ -284,5 +243,8 @@ const server = createServer(async (req, res) => {
 })
 
 server.listen(PORT, () =>
-  console.log(`[api] listening on :${PORT}${transport ? '' : ' (mail not configured)'}${TURNSTILE ? ', turnstile on' : ', turnstile off'}`),
+  console.log(
+    `[api] listening on :${PORT}${transport ? '' : ' (mail not configured)'}` +
+      (TURNSTILE ? `, turnstile on${LOCAL_TEST_KEYS ? ' (local: Cloudflare test keys)' : ''}` : ', turnstile off'),
+  ),
 )
